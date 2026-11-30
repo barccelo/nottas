@@ -1,5 +1,12 @@
 # Nottas Design System — 1.3 (integración transversal)
 
+## Categoría Documentos (30/11/2026)
+
+- «Documentos» agrupa cartas, oficios, solicitudes e informes; es categoría de Oficina, no estado ni modalidad.
+- Icono original en la familia vectorial Nottas: hoja con doblez y líneas; identificador `document`, símbolo `ns-event-document`, color `#6a86a7`. Usa `categorySymbolHtml` / sprite web.
+- Mantener presentación idéntica en chips, lista, filtros y selector; no utilizar emoji genérico. Alta idempotente sin sobreescribir categorías personalizadas.
+
+
 ## Estado y responsable de Tarea (30/11/2026)
 
 - Usar las clases existentes cardMetaStatusChoice, stateGlyph, stateCopy y stateIndicator SVG del selector de Evento. Para cada estado hay icono y tono semántico, seleccionado con check real (no ✓ tipográfico).
