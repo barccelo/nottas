@@ -276,6 +276,7 @@
       b.type="button";b.title="Editar "+label;b.setAttribute("aria-label",label);
       b.append(icon(iconName),el("span","",label));
       b.addEventListener("click",()=>{
+        if(field==="status"&&draft.itemKind==="task"){ $("editWorkStateRow").scrollIntoView({block:"center"});$("editWorkStatus").focus();return; }
         if(!showDraftPicker(field,b)){
           draft.advancedExpanded=true;configureAdvanced();
           const id={date:"editDueDate",time:"editDueTime",endDate:"editEndDate",endTime:"editEndTime",reminders:"editorReminders",category:"editCategoryTrigger",status:"editMeetingStatus",priority:"editPriority",recurrence:"editRecurrence"}[field];
