@@ -1,5 +1,14 @@
 # Historial de cambios de Nottas
 
+## Android 0.27.129 — Ventana de mensajes adaptable (30/11/2026)
+
+- **Problema visual reportado:** en el espacio del asistente, «Mensajes al jefe» queda cortada por abajo (campo de escritura/Enviar) o se extiende hasta los bordes, especialmente con el teclado abierto. La hoja actual mezcla altura de pantalla casi completa con reglas distintas al plegar historial y teclado.
+- **Corrección de presentación:** la hoja «Mensajes» se limita a `min(520px, ancho disponible)`, conserva márgenes de 12 px y esquinas redondeadas completas; cuando el historial está oculto toma solo la altura del contenido y deja de ocupar espacio vacío; al expandirlo, el historial tiene scroll propio. Los mensajes rápidos se desplazan internamente si no caben; cabecera, campo de texto, contador y botón Enviar permanecen visibles.
+- **Viewport y teclado:** máximo de altura derivado de `--vv-height` y `safe-area-inset-bottom`, reducción de tamaño del bloque de mensajes rápidos con IME; textos largos y títulos no fuerzan anchura horizontal. La presentación aplica por igual a «Mensajes al jefe» y «Mensajes al asistente».
+- **Alcance controlado:** únicamente reglas CSS del componente existente en `app/src/main/assets/nottas.html`; no se alteran gestos de edición, persistencia, payload de mensajes, menciones @, roles, Firebase, Worker, API, sincronización, HTML/JS de las funciones ni la web.
+- **Versión:** Android `0.27.129`, `versionCode 210`. Publicación vía GitHub Actions y APK firmada para Obtainium; pruebas físicas del diálogo con teclado abierto y cerrado, ambos roles y distintas dimensiones de pantalla pendientes.
+
+
 ## Android 0.27.128 — corrección de apertura de Google Docs (30/11/2026)
 
 - **Incidencia real en Android:** el visor mostraba «Invalid redirect value. Use "follow" or "manual"» al abrir un Google Docs ya autorizado. Causa: las llamadas del Worker a Google Docs API usaban `redirect:"error"`, incompatible con la fecha de compatibilidad vigente del Worker de Cloudflare. No era un problema del usuario ni requería volver a conectar Google.

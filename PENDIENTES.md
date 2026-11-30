@@ -1,5 +1,16 @@
 # Pendientes de Nottas
 
+## QA del panel de mensajes · 0.27.129 (30/11/2026)
+
+- [x] Limitar ancho con márgenes externos y esquinas completas en ambas vistas director/asistente.
+- [x] Colapsar altura del historial oculto; desplazar solo el historial al desplegar.
+- [x] Reservar campo de escritura, contador y Enviar; scroll independiente de mensajes rápidos en pantallas bajas o con teclado.
+- [x] Mantener sin cambios JavaScript y API de envío, menciones @ y sincronización.
+- [ ] Verificar compilación de GitHub Actions, firma y APK en Releases para Obtainium.
+- [ ] QA Android físico: abrir/cerrar, teclado visible/oculto, 360dp/ancho pequeño, modo asistente/director, historial expandido.
+- [ ] Verificar que «Enviar», los mensajes rápidos, menciones @ y lectura del historial conservan su comportamiento.
+
+
 ## QA del visor Google Docs · 0.27.128 (30/11/2026)
 
 - [x] Localizado el error de modo de redirección en las dos peticiones a la Google Docs API.
