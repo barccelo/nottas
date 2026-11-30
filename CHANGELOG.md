@@ -1,5 +1,14 @@
 # Historial de cambios de Nottas
 
+## Android 0.27.135 — Categorías inteligentes y bandeja «Pendientes» (30/11/2026)
+
+- **Detección de Documentos:** reconocimiento por palabras completas (carta(s), documento(s), oficio(s), solicitud(es), informe(s)) en título del editor y captura rápida; asignación automática de la categoría existente «Documentos» del espacio actual. Respeta categorías escogidas manualmente, no altera títulos y evita coincidencias parciales. Si se elimina la palabra, una sugerencia automática puede revertirse a «Sin categoría».
+- **Título de categoría:** al seleccionar manualmente una categoría con el título vacío, se utiliza su nombre como título inicial. Aplica en el editor de tareas/eventos, notas y captura rápida; nunca sobrescribe títulos escritos.
+- **Avisos del director:** la cuarta pestaña de la hoja persistente pasa de «Diferidas» a «Pendientes» y muestra trabajos de modalidad Tarea no realizados de espacios Oficina dirigidos por el usuario, con estados Pendiente / En proceso / En espera y fecha límite. Se incluyen en contador y apertura al entrar. «Por agendar» sigue reservado a eventos propuestos; «Por revisar» a entregables enviados a revisión; «Sin cerrar» agrupa eventos sin resultado confirmado e incluye los diferidos para no perder historial ni acceso.
+- **Web:** detección de palabras y título sustituto en la rama `feature/nottas-web-initial`, sin afirmar despliegue público.
+- **Conservación:** no se modifican recordatorios, revisión y aprobación, horarios, D1, llamadas, sincronización ni API. Versión Android 0.27.135, versionCode 216. QA físico y Release Obtainium pendientes de verificación.
+
+
 ## Android 0.27.134 — Categoría compartida Documentos (30/11/2026)
 
 - Nueva categoría **Documentos** en Oficina para cartas, oficios, solicitudes, informes y demás trabajos escritos. Se almacena como categoría general del espacio compartido (no como nuevo tipo de evento ni modalidad), por lo que funciona con notas, tareas y eventos.
