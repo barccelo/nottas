@@ -2428,6 +2428,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
   background:#1c1c1e;
 }
 .taskKindRow{display:flex;gap:4px;padding:4px;background:#ededf0;border-radius:12px;margin:9px 0}.taskKindChoice{flex:1;min-height:37px;border:0;border-radius:9px;background:transparent;color:inherit;font-weight:600}.taskKindChoice.active{background:#fff;color:#3478f6}.taskWorkStatusRow{display:flex;align-items:center;justify-content:space-between;padding:8px 4px;font-size:13px}.taskWorkStatusRow button{border:1px solid #8e8e9333;border-radius:10px;padding:8px 12px;color:#3478f6;background:transparent;font-weight:600}html[data-theme="dark"] .taskKindRow{background:#28282b}html[data-theme="dark"] .taskKindChoice.active{background:#45454a}
+.taskAssigneeMenu{display:flex;flex-direction:column;gap:3px;padding:5px;border:1px solid #8e8e9333;border-radius:12px;margin:0 0 8px}.taskAssigneeOption{min-height:38px;border:0;text-align:left;background:transparent;color:inherit;padding:8px 11px;border-radius:8px}.taskAssigneeOption:active{background:#8e8e9326}
 </style>
 <link rel="stylesheet" href="design-system.css">
 <link rel="stylesheet" href="nottas-updates.css">
@@ -2814,7 +2815,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
           </div>
         </div>
 
-        <div class="taskKindRow"><button id="taskKindEvent" class="taskKindChoice active" type="button">Evento</button><button id="taskKindTask" class="taskKindChoice" type="button">Tarea</button></div><div id="taskWorkStatusRow" class="taskWorkStatusRow hidden"><span>Estado</span><button id="taskWorkStatusBtn" type="button">Pendiente</button></div><div id="taskLinkedRow" class="taskWorkStatusRow hidden"><span id="taskLinkedLabel">Evento vinculado</span><button id="taskLinkedOpenBtn" type="button">Abrir</button></div><div id="assistantTaskStrip" class="assistantTaskStrip hidden">
+        <div class="taskKindRow"><button id="taskKindEvent" class="taskKindChoice active" type="button">Evento</button><button id="taskKindTask" class="taskKindChoice" type="button">Tarea</button></div><div id="taskWorkStatusRow" class="taskWorkStatusRow hidden"><span>Estado</span><button id="taskWorkStatusBtn" type="button">Pendiente</button></div><div id="taskAssigneeRow" class="taskWorkStatusRow hidden"><span>Responsable</span><button id="taskAssigneeBtn" type="button" aria-expanded="false">Sin asignar</button></div><div id="taskAssigneeMenu" class="taskAssigneeMenu hidden" role="group" aria-label="Asignar responsable"></div><div id="taskLinkedRow" class="taskWorkStatusRow hidden"><span id="taskLinkedLabel">Evento vinculado</span><button id="taskLinkedOpenBtn" type="button">Abrir</button></div><div id="assistantTaskStrip" class="assistantTaskStrip hidden">
           <button id="assistantTaskStatus" class="assistantTaskStatus" type="button" aria-label="Estado de aprobación" aria-pressed="false"></button>
           <span id="assistantTaskHint" class="assistantSectionHint" style="margin:0"></span>
           <div id="assistantTaskActions" class="assistantTaskActions"></div>
@@ -6162,7 +6163,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     if(!t||!t.recurrence||t.recurrence==="none")return null;
     if(state.tasks.some(x=>x.recurrenceFrom===t.id))return null;
     const stamp=now();
-    const items=cloneTaskItems(t.items||[],true),blocks=cloneNoteBlocks(t.blocks||[],true);const nextDue=nextRecurrenceDate(t.dueDate||localDateISO(),t.recurrence),nextEnd=taskRangeEnd(t)>t.dueDate?addCalendarDays(nextDue,taskDaysBetween(t.dueDate,taskRangeEnd(t))):"";const next={id:makeId("t"),text:t.text,body:t.body||"",blocks,workspaceId:t.workspaceId||personalWorkspaceId(),createdBy:t.createdBy||currentUserId(),updatedBy:currentUserId()||t.updatedBy||"",approvalStatus:t.approvalStatus||"confirmed",requiresApproval:!!t.requiresApproval,assignedTo:t.assignedTo||"",proposalMessage:t.proposalMessage||"",reviewRequired:!!t.reviewRequired,reviewStatus:t.reviewRequired?"draft":"none",reviewComment:"",reviewRequestedBy:"",reviewHistory:[],locationText:t.locationText||"",meetingTracked:!!t.meetingTracked,meetingStatus:"scheduled",meetingNote:"",meetingHistory:[],category:t.category,tags:normalizeTags(t.tags),done:false,pinned:t.pinned,dueDate:nextDue,endDate:nextEnd,dueTime:t.dueTime||"",endTime:t.endTime||"",priority:t.priority||"normal",recurrence:t.recurrence,reminder:t.reminder||"none",reminders:taskReminderOffsets(t),recurrenceFrom:t.id,items,subtasks:legacySubtasksFromItems(items),createdAt:stamp,updatedAt:stamp,deletedAt:null,rev:1,syncState:"pending"};
+    const items=cloneTaskItems(t.items||[],true),blocks=cloneNoteBlocks(t.blocks||[],true);const nextDue=nextRecurrenceDate(t.dueDate||localDateISO(),t.recurrence),nextEnd=taskRangeEnd(t)>t.dueDate?addCalendarDays(nextDue,taskDaysBetween(t.dueDate,taskRangeEnd(t))):"";const next={id:makeId("t"),itemKind:itemKind(t),workStatus:"pending",linkedTaskId:"",linkedEventId:"",text:t.text,body:t.body||"",blocks,workspaceId:t.workspaceId||personalWorkspaceId(),createdBy:t.createdBy||currentUserId(),updatedBy:currentUserId()||t.updatedBy||"",approvalStatus:t.approvalStatus||"confirmed",requiresApproval:!!t.requiresApproval,assignedTo:t.assignedTo||"",proposalMessage:t.proposalMessage||"",reviewRequired:!!t.reviewRequired,reviewStatus:t.reviewRequired?"draft":"none",reviewComment:"",reviewRequestedBy:"",reviewHistory:[],locationText:t.locationText||"",meetingTracked:!!t.meetingTracked,meetingStatus:"scheduled",meetingNote:"",meetingHistory:[],category:t.category,tags:normalizeTags(t.tags),done:false,pinned:t.pinned,dueDate:nextDue,endDate:nextEnd,dueTime:t.dueTime||"",endTime:t.endTime||"",priority:t.priority||"normal",recurrence:t.recurrence,reminder:t.reminder||"none",reminders:taskReminderOffsets(t),recurrenceFrom:t.id,items,subtasks:legacySubtasksFromItems(items),createdAt:stamp,updatedAt:stamp,deletedAt:null,rev:1,syncState:"pending"};
     state.tasks.push(next);
     return next;
   }
@@ -8954,7 +8955,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
       dueDate:$("taskDate")?.value||"",endDate:$("taskEndDate")?.value||"",dueTime:$("taskTime")?.value||"",endTime:$("taskEndTime")?.value||"",priority:$("taskPriority")?.value||"normal",
       recurrence:$("taskRecurrence")?.value||"none",reminder:$("taskReminder")?.value||"at",
       reminderActive:$("taskTimeButton")?.dataset.reminderActive==="1",pinned:!!editorPinned,done:!!editorTaskDone,completedDates:editorCompletedDates.slice(),selectedDay:editorTaskDay,
-      itemKind:editorTaskKind,workStatus:editorWorkStatus,linkedTaskId:editorLinkedTaskId,linkedEventId:editorLinkedEventId,meetingTracked:!!editorMeetingTracked,meetingStatus:editorMeetingStatus,meetingNote:$("taskMeetingNote")?.value||"",
+      itemKind:editorTaskKind,workStatus:editorWorkStatus,assignedTo:editorTaskAssignedTo,linkedTaskId:editorLinkedTaskId,linkedEventId:editorLinkedEventId,meetingTracked:!!editorMeetingTracked,meetingStatus:editorMeetingStatus,meetingNote:$("taskMeetingNote")?.value||"",
       blocks:cloneSerializable(editorTaskBlocks||[]),items:cloneSerializable(editorSubtasks||[])
     };
   }
@@ -8977,7 +8978,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     if(!snap)return;taskHistoryApplying=true;
     $("taskText").innerHTML=sanitizeInlineHtml(snap.textHtml||plainToInlineHtml(snap.text||""));$("taskLocation").value=snap.locationText||"";setCategoryPicker("taskCategory",snap.category||"inbox");$("taskTags").value=snap.tags||"";
     $("taskDate").value=snap.dueDate||"";$("taskEndDate").value=snap.endDate||"";$("taskTime").value=snap.dueTime||"";$("taskEndTime").value=snap.endTime||"";$("taskPriority").value=snap.priority||"normal";$("taskRecurrence").value=snap.recurrence||"none";$("taskReminder").value=snap.reminder||"at";$("taskTimeButton").dataset.reminderActive=snap.reminderActive?"1":"0";
-    editorTaskKind=snap.itemKind||"event";editorWorkStatus=snap.workStatus||"pending";editorLinkedTaskId=snap.linkedTaskId||"";editorLinkedEventId=snap.linkedEventId||"";editorMeetingTracked=!!snap.meetingTracked;editorMeetingStatus=snap.meetingStatus||"scheduled";$("taskMeetingNote").value=snap.meetingNote||"";syncTaskKindUI();
+    editorTaskKind=snap.itemKind||"event";editorWorkStatus=snap.workStatus||"pending";editorTaskAssignedTo=snap.assignedTo||"";editorLinkedTaskId=snap.linkedTaskId||"";editorLinkedEventId=snap.linkedEventId||"";editorMeetingTracked=!!snap.meetingTracked;editorMeetingStatus=snap.meetingStatus||"scheduled";$("taskMeetingNote").value=snap.meetingNote||"";syncTaskKindUI();
     editorPinned=!!snap.pinned;editorTaskDone=!!snap.done;editorCompletedDates=Array.isArray(snap.completedDates)?snap.completedDates.slice():[];editorTaskDay=snap.selectedDay||"";editorTaskBlocks=cloneSerializable(snap.blocks||[]);editorSubtasks=cloneSerializable(snap.items||[]);
     renderTaskBlocks();renderEditorSubtasks();syncTaskTimeButton();syncTaskEditorMeta();syncEditorPin();renderMeetingFollowup();taskHistoryApplying=false;
   }
@@ -9091,7 +9092,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     syncTaskKindUI();
     const date=$("taskDate")?.value||"",dateEnd=$("taskEndDate")?.value||"",time=$("taskTime")?.value||"",end=$("taskEndTime")?.value||"";
     const dateChip=$("taskDateChip"),timeChip=$("taskTimeChip"),wrap=$("taskMetaChips");
-    if(dateChip){dateChip.classList.toggle("hidden",!date);$("taskDateChipText").textContent=taskDateText(date)+(dateEnd>date?" – "+taskDateText(dateEnd):"")}
+    if(dateChip){dateChip.classList.toggle("hidden",!date);$("taskDateChipText").textContent=(editorTaskKind==="task"?"Límite ":"")+taskDateText(date)+(dateEnd>date?" – "+taskDateText(dateEnd):"")}
     if(timeChip){timeChip.classList.toggle("hidden",!time);$("taskTimeChipText").textContent=time?(time+(end?"–"+end:"")):""}
     if(wrap)wrap.classList.toggle("hidden",!date&&!time);
     $("taskDateBtn")?.classList.toggle("active",!!date);$("taskTimeQuickBtn")?.classList.toggle("active",!!time);
@@ -9799,6 +9800,10 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     $("taskKindEvent").classList.toggle("active",!task);$("taskKindEvent").setAttribute("aria-pressed",String(!task));
     $("taskKindTask").classList.toggle("active",task);$("taskKindTask").setAttribute("aria-pressed",String(task));
     $("taskWorkStatusRow").classList.toggle("hidden",!task);
+    $("taskAssigneeRow").classList.toggle("hidden",!task||!isSharedWorkspace());
+    const member=teamMemberCache.find(m=>m.userId===editorTaskAssignedTo);
+    $("taskAssigneeBtn").textContent=member?.displayName||(editorTaskAssignedTo?"Responsable asignado":"Sin asignar");
+    if(!task)$("taskAssigneeMenu").classList.add("hidden");
     $("taskWorkStatusBtn").textContent=workStatusLabel(editorWorkStatus);
     $("taskLinkedRow").classList.toggle("hidden",!(task?editorLinkedEventId:editorLinkedTaskId));
     $("taskLinkedLabel").textContent=task?"Evento vinculado":"Tarea relacionada";
@@ -11349,6 +11354,22 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     $("taskText").innerHTML=plainToInlineHtml("Seguimiento: "+title);
     syncTaskKindUI();
     showToast("Indica la fecha del evento");
+  });
+  $("taskAssigneeBtn").addEventListener("click",async()=>{
+    const menu=$("taskAssigneeMenu");
+    if(!menu.classList.contains("hidden")){menu.classList.add("hidden");$("taskAssigneeBtn").setAttribute("aria-expanded","false");return}
+    if(!teamMemberCache.length&&assistantConfigured())await assistantLoadActivity(true);
+    menu.replaceChildren();
+    const entries=[{userId:"",displayName:"Sin asignar"},...teamMemberCache.filter(m=>m.userId&&m.role!=="inactive")];
+    const unique=new Set();
+    entries.forEach(m=>{
+      if(unique.has(m.userId))return;unique.add(m.userId);
+      const b=document.createElement("button");b.type="button";b.className="taskAssigneeOption";
+      b.textContent=(editorTaskAssignedTo===m.userId?"✓  ":"")+m.displayName;
+      b.addEventListener("click",()=>{commitTaskHistory();editorTaskAssignedTo=m.userId;menu.classList.add("hidden");$("taskAssigneeBtn").setAttribute("aria-expanded","false");syncTaskKindUI();commitTaskHistory();persistOpenTask(false)});
+      menu.appendChild(b);
+    });
+    menu.classList.remove("hidden");$("taskAssigneeBtn").setAttribute("aria-expanded","true");
   });
   $("taskKindEvent").addEventListener("click",()=>setEditorTaskKind("event"));
   $("taskKindTask").addEventListener("click",()=>setEditorTaskKind("task"));
