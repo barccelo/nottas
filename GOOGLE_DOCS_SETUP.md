@@ -6,13 +6,10 @@ Activar la lectura y los comentarios de documentos originales de Google Docs des
 ## Lo que debes configurar tú (una sola vez)
 1. Accede a [Google Cloud Console](https://console.cloud.google.com/) con la cuenta que administra el proyecto de Google Calendar ya conectado en Nottas (el que contiene las credenciales \`GOOGLE_CALENDAR_CLIENT_ID\` y \`GOOGLE_CALENDAR_CLIENT_SECRET\` del Worker). **No compartas estos secretos ni los pegues en ChatGPT.**
 2. Selecciona ese proyecto y abre **API y servicios → Biblioteca**. Busca **Google Docs API** y pulsa **Habilitar**. No es necesario añadir Drive API para esta modalidad.
-3. Ve a **Google Auth Platform → Clientes** (o **API y servicios → Credenciales**, según la interfaz), abre el cliente OAuth 2.0 de tipo **Aplicación web** que utiliza Nottas Calendar, y añade **sin eliminar la URI existente** la siguiente URI de redirección autorizada:
-   
-   \`https://nottas-assistant-api.losrobles.workers.dev/v1/docs/oauth/callback\`
-   
-   **ATENCIÓN:** la URI anterior es solo ilustrativa; la URI exacta que debes registrar es:
-   
-   \`https://nottas-assistant-api.losrobles.workers.dev/v1/docs/oauth/callback\`
+3. Ve a **Google Auth Platform → Clientes** (o **API y servicios → Credenciales**, según la interfaz), abre el cliente OAuth 2.0 de tipo **Aplicación web** que utiliza Nottas Calendar y añade, **sin eliminar la URI existente del calendario**, esta nueva URI de redirección autorizada:
+
+   `https://nottas-assistant-api.losrobles.workers.dev/v1/docs/oauth/callback`
+
 4. Ve a **Google Auth Platform → Acceso a datos / Pantalla de consentimiento OAuth** y añade el scope **Google Docs**:
    
    \`https://www.googleapis.com/auth/documents\`

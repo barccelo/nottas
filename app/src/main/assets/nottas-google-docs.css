@@ -9,7 +9,7 @@ body.ndIsOpen{overflow:hidden!important}
 .ndHeading strong{font-size:15px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ndHeading small{font-size:11px;color:#8e8e93;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ndSwitch{display:flex;gap:22px;align-items:center;justify-content:center;padding:0 12px;border-bottom:1px solid rgba(118,118,128,.15);flex-shrink:0}
-.ndSwitch button{font:600 13px inherit;line-height:1.4;background:transparent;border:none;border-bottom:2px solid transparent;color:#888;padding:11px 6px 10px;cursor:pointer}
+.ndSwitch button{font-size:13px;font-weight:600;font-family:inherit;line-height:1.4;background:transparent;border:none;border-bottom:2px solid transparent;color:#888;padding:11px 6px 10px;cursor:pointer}
 .ndSwitch button[aria-selected="true"]{border-bottom-color:#1677ff;color:#1677ff}
 .ndSwitch span{font-size:11px}
 .ndContent{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
@@ -39,20 +39,20 @@ body.ndIsOpen{overflow:hidden!important}
 .ndQuote{margin:10px 0;border-left:2px solid #1677ff;padding:3px 12px;color:#74747b;font-size:12px}
 .ndReply{margin-left:13px;padding:9px 12px;border-left:2px solid rgba(118,118,128,.25)}
 .ndCommentActions{display:flex;gap:8px;margin-top:8px}
-.ndCommentActions button,.ndComposeActions button{background:rgba(118,118,128,.10);color:inherit;border:0;border-radius:9px;min-height:36px;padding:6px 12px;font:600 12px inherit;cursor:pointer}
+.ndCommentActions button,.ndComposeActions button{background:rgba(118,118,128,.10);color:inherit;border:0;border-radius:9px;min-height:36px;padding:6px 12px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer}
 .ndResolved{opacity:.63}
 .ndInfo{font-size:13px;color:#8e8e93;line-height:1.55;padding:20px}
 .ndEmpty{max-width:460px;margin:15vh auto 0;padding:16px;text-align:center}
 .ndEmpty h3{font-weight:650;font-size:19px;margin:0 0 10px}
 .ndEmpty p{color:#8e8e93;line-height:1.6;font-size:14px}
-.ndPrimary{background:#1677ff!important;color:#fff!important;border:0;border-radius:12px;padding:9px 14px;min-height:38px;font:650 13px inherit;cursor:pointer}
+.ndPrimary{background:#1677ff!important;color:#fff!important;border:0;border-radius:12px;padding:9px 14px;min-height:38px;font-size:13px;font-weight:650;font-family:inherit;cursor:pointer}
 .ndFooter{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 16px calc(9px + env(safe-area-inset-bottom));border-top:1px solid rgba(118,118,128,.13);background:#f5f5f7;min-height:55px;flex-shrink:0}
 .ndFooter span{font-size:11px;color:#8e8e93;line-height:1.4}
 .ndCompose{position:fixed;inset:0;z-index:2147482100;background:rgba(0,0,0,.38);display:flex;align-items:flex-end;justify-content:center;padding:0}
 .ndComposeInner{width:100%;max-width:630px;border-radius:20px 20px 0 0;background:#f5f5f7;color:#1c1c1e;padding:22px 18px calc(20px + env(safe-area-inset-bottom))}
 .ndComposeInner h3{margin:0 0 5px;font-size:18px;font-weight:650}
 .ndComposeInner p{font-size:12px;color:#8e8e93}
-.ndCompose textarea{display:block;box-sizing:border-box;border:1px solid rgba(118,118,128,.23);border-radius:12px;width:100%;min-height:92px;margin-top:12px;padding:12px;font:14px inherit;resize:vertical;color:inherit;background:transparent;outline:0}
+.ndCompose textarea{display:block;box-sizing:border-box;border:1px solid rgba(118,118,128,.23);border-radius:12px;width:100%;min-height:92px;margin-top:12px;padding:12px;font-size:14px;font-family:inherit;resize:vertical;color:inherit;background:transparent;outline:0}
 .ndCompose textarea:focus{border-color:#1677ff}
 .ndComposeActions{display:flex;justify-content:flex-end;gap:9px;margin-top:15px}
 .ndComposeActions button:disabled{opacity:.6}
