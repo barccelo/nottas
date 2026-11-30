@@ -2,7 +2,7 @@
 /* Category graphics use the exact icon names, emoji and color policy from
  * Nottas Android's categorySymbolHtml() / EVENT_CATEGORY_DEFAULTS. */
 (function(){
-  const supported=new Set(["council","meeting","one-on-one","interview","inperson","appointment","visit","phone","followup","activity","training"]);
+  const supported=new Set(["council","meeting","one-on-one","interview","inperson","appointment","visit","phone","followup","activity","training","document"]);
   const colorOf=c=>/^#[0-9a-fA-F]{6}$/.test(c?.color||"")?c.color:"#8e8e93";
   function records(){return [...(state.categories?.values()||[])].map(row=>row.payload).filter(c=>c&&!c.deletedAt&&c.scope!=="system")}
   function find(id,workspaceId=state.workspaceId){
