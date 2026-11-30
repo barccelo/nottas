@@ -1,5 +1,14 @@
 # Estado actual de Nottas
 
+## Android 0.27.132 — Modalidades Evento y Tarea (30/11/2026)
+
+- Modalidad itemKind=event|task en la entidad existente. Todo registro previo conserva event por defecto y el circuito Propuesta → Agendada → Realizada, Diferida/Cancelada.
+- Tarea: estados workStatus=pending|in_progress|waiting|done (Pendiente, En proceso, En espera y Realizada). Fecha límite opcional; responsable por assignedTo, con selección de miembros. Las tareas no requieren fecha/hora de agenda para confirmarse.
+- Conservación: recordatorios múltiples y nativos con fecha (09:00 sin hora), subtareas, listas, notas enriquecidas, categorías, etiquetas, repetición, prioridad, revisión del director, historial de deshacer, espacios, offline y sincronización. Una tarea puede iniciar un evento vinculado.
+- Compatibilidad: campos opcionales JSON sin migración D1. Backend separa modalidades y no aplica validaciones de agenda a tareas. Worker desplegado correctamente por Actions 46456058566. Rama web feature/nottas-web-initial con modalidad y estados actualizados; publicación web aún no verificada.
+- Versión Android 0.27.132, versionCode 213. Publicación de APK para Obtainium y pruebas físicas pendientes de comprobación.
+
+
 ## Android 0.27.131 — Mensajes a ancho completo (30/11/2026)
 
 - **Solicitud:** eliminar las franjas laterales del panel «Mensajes al jefe» / «Mensajes al asistente» en ambos temas.
