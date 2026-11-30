@@ -1,5 +1,17 @@
 # Pendientes de Nottas
 
+## Validación de Evento / Tarea · 0.27.132 (30/11/2026)
+
+- [x] Modalidad y estados diferenciados Android y servidor, fechas opcionales para tareas.
+- [x] Recordatorios reutilizan la programación nativa existente.
+- [x] Worker de sincronización desplegado y editor web actualizado en rama experimental.
+- [ ] Verificar build, APK firmada y Release Obtainium.
+- [ ] QA físico: crear tarea sin fecha, estados, responsable, subtareas, revisión, vínculo evento y regreso.
+- [ ] QA recordatorios: tarea con fecha límite con/sin hora, reprogramar, marcar realizada y eliminar; alarma nativa.
+- [ ] QA bidireccional Android director ↔ asistente y web; persistencia, conflicto, offline y recurrencia.
+- [ ] Publicar/verificar cliente web Cloudflare y comprobar paridad.
+
+
 ## QA ancho completo de mensajes · 0.27.131 (30/11/2026)
 
 - [x] Retirados max-width 520px y 12px de padding horizontal externo solo en la hoja de mensajes.
