@@ -450,3 +450,82 @@ input[type="checkbox"].subtaskEditorCheck:checked::after {
 html[data-theme="dark"] #editorOverlay .richToolbar .formatBtn.is-active {
   background: rgba(75,154,255,.19);
 }
+
+
+/* Event / task modality: reuse the existing Nottas controls and state palette. */
+#editorOverlay.taskEditorMode .taskKindRow{
+  display:flex;gap:4px;padding:4px;margin:12px 0 8px;
+  background:var(--ns-surface-muted);border-radius:var(--ns-control-radius);
+}
+#editorOverlay.taskEditorMode .taskKindChoice{
+  appearance:none;-webkit-appearance:none;flex:1;min-width:0;
+  min-height:44px;border:0;border-radius:9px;
+  background:transparent;color:var(--ns-secondary);
+  font-size:14px;font-weight:650;box-shadow:none;
+}
+#editorOverlay.taskEditorMode .taskKindChoice.active{
+  background:var(--ns-surface);color:var(--ns-text);box-shadow:none;
+}
+#editorOverlay.taskEditorMode .taskKindChoice:focus-visible,
+#editorOverlay.taskEditorMode .taskWorkStatusRow button:focus-visible{
+  outline:2px solid var(--ns-accent);outline-offset:2px;
+}
+#editorOverlay.taskEditorMode .taskWorkStatusRow{
+  display:flex;align-items:center;justify-content:space-between;
+  min-height:54px;padding:4px 2px;gap:12px;
+  font-size:14px;color:var(--ns-secondary);
+}
+#editorOverlay.taskEditorMode .taskWorkStatusRow button{
+  appearance:none;-webkit-appearance:none;
+  min-height:40px;padding:8px 12px;border:0;border-radius:var(--ns-control-radius);
+  background:var(--ns-surface-muted);color:var(--ns-text);
+  font:inherit;font-weight:650;box-shadow:none;
+  max-width:67%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+#editorOverlay.taskEditorMode #taskWorkStatusBtn{
+  background:#e9edf4;color:#566578;
+}
+#editorOverlay.taskEditorMode #taskWorkStatusRow[data-status="in_progress"] #taskWorkStatusBtn{
+  background:#e6effc;color:#376cb5;
+}
+#editorOverlay.taskEditorMode #taskWorkStatusRow[data-status="waiting"] #taskWorkStatusBtn{
+  background:#f4eddf;color:#956c2f;
+}
+#editorOverlay.taskEditorMode #taskWorkStatusRow[data-status="done"] #taskWorkStatusBtn{
+  background:#e6f3eb;color:#377e57;
+}
+html[data-theme="dark"] #editorOverlay.taskEditorMode #taskWorkStatusBtn{
+  background:#303840;color:#b9c9de;
+}
+html[data-theme="dark"] #editorOverlay.taskEditorMode #taskWorkStatusRow[data-status="in_progress"] #taskWorkStatusBtn{
+  background:#233955;color:#9fc5ff;
+}
+html[data-theme="dark"] #editorOverlay.taskEditorMode #taskWorkStatusRow[data-status="waiting"] #taskWorkStatusBtn{
+  background:#443624;color:#f0c887;
+}
+html[data-theme="dark"] #editorOverlay.taskEditorMode #taskWorkStatusRow[data-status="done"] #taskWorkStatusBtn{
+  background:#254335;color:#9ed8b2;
+}
+/* Status selector shares the exact SVG, glyph, copy and selected-check structure
+   of the existing event workflow, not a second card design. */
+#cardMetaOverlay .cardMetaStatusChoice.tone-work-pending{
+  --status-tint:#e9edf4;--status-ink:#566578;
+}
+#cardMetaOverlay .cardMetaStatusChoice.tone-work-in_progress{
+  --status-tint:#e6effc;--status-ink:#376cb5;
+}
+#cardMetaOverlay .cardMetaStatusChoice.tone-work-waiting{
+  --status-tint:#f4eddf;--status-ink:#956c2f;
+}
+#cardMetaOverlay .cardMetaStatusChoice.tone-work-done{
+  --status-tint:#e6f3eb;--status-ink:#377e57;
+}
+#cardMetaOverlay .cardMetaStatusChoice.taskAssigneeChoice{
+  --status-tint:#e8f1ff;--status-ink:#426da7;
+}
+#cardMetaOverlay .taskAssigneeAvatar{
+  font-size:13px;font-weight:720;letter-spacing:-.03em;
+}
+#cardMetaOverlay .cardMetaStatusChoice:focus-visible{
+  outline:2px solid var(--ns-accent);outline-offset:2px;
+}
