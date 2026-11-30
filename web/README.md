@@ -1,5 +1,14 @@
 # Nottas Web — previsualización con identidad Android
 
+## Google Docs dentro de la previsualización web — 30/11/2026
+
+**Publicado y verificado en Cloudflare** `nottas-web-preview`: visor de Google Docs a pantalla completa con acceso desde enlaces a documentos en notas y tareas, muestra contenido ligero en modo lectura y comentarios de Google a través del Worker Nottas. Usa OAuth individual por usuario y no modifica las entidades sincronizadas ni la sesión de Nottas.
+
+- Archivos en esta rama: `web/nottas-google-docs.js`, `web/nottas-google-docs.css` y la integración aislada `window.NottasDocsBridge` en `web/index.html`.
+- Publicación directa del Worker estático del 30/11/2026; verificadas las rutas `/`, `/index.html`, nuevos assets, y conservación exacta de `/stable` (31.184 bytes), `/classic` (17.934 bytes), login y WebSocket.
+- **Pendiente del propietario:** habilitar Google Docs API, registrar la URL de devolución OAuth y permitir el scope Docs en Google Cloud, según `GOOGLE_DOCS_SETUP.md` del repositorio `main`. Cada usuario autoriza su cuenta al abrir un documento. Pruebas reales de comentarios y formato complejo pendientes.
+
+
 **Estado vigente:** interfaz experimental derivada del cliente `0305339`, con identidad gráfica Android, sincronización bidireccional FCM/WSS sin polling y sesión de navegador persistente opcional. El editor y la lógica de guardado mantienen el alcance básico original.
 
 **URL:** https://nottas-web-preview.losrobles.workers.dev/
