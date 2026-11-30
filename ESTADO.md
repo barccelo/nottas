@@ -1,5 +1,14 @@
 # Estado actual de Nottas
 
+## Android 0.27.134 — Categoría compartida Documentos (30/11/2026)
+
+- Nueva categoría **Documentos** en Oficina para cartas, oficios, solicitudes, informes y demás trabajos escritos. Se almacena como categoría general del espacio compartido (no como nuevo tipo de evento ni modalidad), por lo que funciona con notas, tareas y eventos.
+- Identidad: icono SVG propio de hoja con esquina doblada y líneas de texto (`ns-event-document`), color azul grisáceo `#6a86a7`; se reutiliza el componente `categorySymbolHtml` y la selección existente, sin emojis ni recursos externos.
+- Alta idempotente por espacio al sincronizar: ID `office_document_v1_<workspaceId>` y marcador de versión `office_document_category_v1_<workspaceId>`. Si ya existe una categoría «Documentos», se reutiliza y solo se completa el icono si no tenía uno; no se duplican nombres.
+- El icono está integrado también en la rama web `feature/nottas-web-initial` (sprite y categorías); despliegue público web pendiente de verificación.
+- Sin cambios en subtareas, estados, recordatorios, revisión, tareas antiguas, D1 ni backend. Android 0.27.134, versionCode 215; publicación y QA físico pendientes de confirmación.
+
+
 ## Android 0.27.133 — Identidad visual de Tarea (30/11/2026)
 
 - **Motivo:** captura en modo oscuro de «Carta de semáforo»: Estado/Pendiente y Responsable/Sin asignar tenían botones genéricos, la hoja Estado carecía de iconos y check vectorial y seguían encabezados «Herramientas del evento» / «Estado del evento».
