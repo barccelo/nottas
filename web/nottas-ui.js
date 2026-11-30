@@ -323,11 +323,13 @@
     const meeting={scheduled:"Agendada",deferred:"Diferida",realized:"Realizada",not_realized:"No realizada",cancelled:"Cancelada"};
     const approval={proposed:"Propuesta",changes_requested:"Cambios solicitados",rejected:"Rechazada",cancelled:"Cancelada"};
     if(task){
-      const statusLabel=approval[p.approvalStatus]|| (p.meetingTracked?meeting[p.meetingStatus||"scheduled"]:null);
-      const statusKind=approval[p.approvalStatus]?p.approvalStatus:p.meetingStatus||"scheduled";
+      const work=p.itemKind==="task";
+      const workLabels={pending:"Pendiente",in_progress:"En proceso",waiting:"En espera",done:"Realizada"};
+      const statusLabel=work?(workLabels[p.done?"done":p.workStatus]||"Pendiente"):(approval[p.approvalStatus]|| (p.meetingTracked?meeting[p.meetingStatus||"scheduled"]:null));
+      const statusKind=work?(p.done?"done":p.workStatus||"pending"):(approval[p.approvalStatus]?p.approvalStatus:p.meetingStatus||"scheduled");
       if(statusLabel){
         const status=elt("button","item-status status-"+statusKind,statusLabel);
-        status.type="button";status.title="Ver estado del evento";status.setAttribute("aria-label","Ver estado: "+statusLabel);
+        status.type="button";status.title=work?"Ver estado de la tarea":"Ver estado del evento";status.setAttribute("aria-label","Ver estado: "+statusLabel);
         status.addEventListener("click",event=>{
           event.preventDefault();event.stopPropagation();
           if(!window.NottasFloat?.open(x,"status",event.currentTarget))window.NottasEditor?.openAt(x,"status");
