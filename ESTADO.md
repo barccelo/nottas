@@ -1,5 +1,13 @@
 # Estado actual de Nottas
 
+## Android 0.27.128 — corrección de apertura de Google Docs (30/11/2026)
+
+- **Incidencia real en Android:** el visor mostraba «Invalid redirect value. Use "follow" or "manual"» al abrir un Google Docs ya autorizado. Causa: las llamadas del Worker a Google Docs API usaban `redirect:"error"`, incompatible con la fecha de compatibilidad vigente del Worker de Cloudflare. No era un problema del usuario ni requería volver a conectar Google.
+- **Corrección de servidor:** las lecturas `documents.get` y los comentarios `documents.batchUpdate` usan una sola función `fetchGoogleDocsNoRedirect()`, con `redirect:"manual"` y rechazo explícito de respuestas HTTP 3xx. Así no se reenvía el bearer token a destinos de redirección. Las excepciones internas ya no se exponen literalmente en la respuesta al cliente.
+- **Regresión cubierta:** pruebas automatizadas simulan acceso 200 y redirección 302, comprueban que el modo es `manual` y que una redirección nunca se sigue. No se modifican OAuth, D1, secretos, permisos, tareas, notas, FCM, WebSocket ni la sincronización.
+- **Entrega:** Android `0.27.128` / `versionCode 209` para Obtainium; aunque el arreglo es del backend y debe surtir efecto en la app `0.27.127` sin actualización, se incrementa la versión para mantener la distribución y documentación alineadas. Verificar CI, despliegue y Release antes de afirmarlos. Prueba real con documento privado y comentarios pendiente.
+
+
 ## Android 0.27.127 — Visor integrado de Google Docs (30/11/2026)
 
 - **Android + web (código):** enlaces HTTPS `docs.google.com/document/d/ID` abren un visor Nottas a pantalla completa con vista estructurada de párrafos, títulos, formatos básicos, listas y tablas. En Android se conserva el documento abierto dentro de la app; «Abrir en Google Docs» utiliza el navegador del sistema exclusivamente como alternativa para editar o consultar elementos complejos.

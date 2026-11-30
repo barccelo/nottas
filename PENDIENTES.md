@@ -1,5 +1,16 @@
 # Pendientes de Nottas
 
+## QA del visor Google Docs · 0.27.128 (30/11/2026)
+
+- [x] Localizado el error de modo de redirección en las dos peticiones a la Google Docs API.
+- [x] Cambiadas las peticiones a `redirect:"manual"` con rechazo explícito de 3xx, sin exponer tokens a otras URL.
+- [x] Pruebas automáticas para 200 y 302, con validación del modo admitido por Cloudflare.
+- [ ] Confirmar GitHub Actions de Worker, despliegue y endpoint `/health`.
+- [ ] Confirmar APK privada firmada en Release `v0.27.128` para Obtainium.
+- [ ] Volver a abrir la misma carta desde Android; validar lectura de texto y comentarios reales con Google.
+- [ ] Confirmar que no hubo cambios en tareas, notas ni sincronización Android↔Web.
+
+
 ## QA Google Docs · 0.27.127 · 30/11/2026
 
 - [x] Acceso Google Docs con OAuth aislado por usuario, tokens cifrados y sin cambios al calendario.

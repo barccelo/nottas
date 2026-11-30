@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {docsRoutes,docsOAuthCallback} from "./google-documents.js";
+import {docsRoutes,docsOAuthCallback,fetchGoogleDocsNoRedirect} from "./google-documents.js";
 
 function fakeEnv(){
   const queries=[];
@@ -52,4 +52,31 @@ test("Google Docs OAuth callback requires single-use state",async()=>{
   const html=await response.text();
   assert.match(html,/ha expirado/i);
   assert.equal(response.headers.get("referrer-policy"),"no-referrer");
+});
+
+test("Google Docs fetch uses the Worker-compatible manual redirect mode",async()=>{
+  const original=globalThis.fetch;
+  try{
+    globalThis.fetch=async (url,init)=>{
+      assert.equal(init.redirect,"manual");
+      assert.equal(init.headers.authorization,"Bearer test-token");
+      return new Response('{"ok":true}',{status:200,headers:{"content-type":"application/json"}});
+    };
+    const response=await fetchGoogleDocsNoRedirect("https://docs.googleapis.com/v1/documents/test",{headers:{authorization:"Bearer test-token"}});
+    assert.equal(response.status,200);
+    assert.deepEqual(await response.json(),{ok:true});
+  }finally{globalThis.fetch=original}
+});
+test("Google Docs fetch never follows a redirect with the bearer credential",async()=>{
+  const original=globalThis.fetch;
+  try{
+    globalThis.fetch=async (_url,init)=>{
+      assert.equal(init.redirect,"manual");
+      return new Response(null,{status:302,headers:{location:"https://another.example/"}});
+    };
+    await assert.rejects(
+      ()=>fetchGoogleDocsNoRedirect("https://docs.googleapis.com/v1/documents/test",{headers:{authorization:"Bearer test-token"}}),
+      /docs_unexpected_redirect/
+    );
+  }finally{globalThis.fetch=original}
 });
