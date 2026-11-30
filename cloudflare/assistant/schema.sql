@@ -96,3 +96,21 @@ CREATE INDEX IF NOT EXISTS idx_changes_workspace_seq ON changes(workspace_id, se
 CREATE INDEX IF NOT EXISTS idx_items_workspace ON items(workspace_id, entity_type, updated_at);
 CREATE INDEX IF NOT EXISTS idx_calls_to_status ON assistant_calls(to_user_id, status, created_at);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_devices_fcm ON devices(fcm_token) WHERE fcm_token IS NOT NULL;
+
+
+-- Google Docs permissions are individual: never reuse institutional Calendar tokens.
+-- Existing databases create these tables lazily on first Docs connection request;
+-- include the DDL here for reproducible fresh installations.
+CREATE TABLE IF NOT EXISTS google_document_connections (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  refresh_cipher TEXT NOT NULL,
+  account_email TEXT NOT NULL DEFAULT '',
+  connected_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS google_document_oauth_states (
+  state_hash TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  code_verifier TEXT NOT NULL,
+  expires_at INTEGER NOT NULL
+);

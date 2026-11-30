@@ -21,5 +21,6 @@ jobs:
           node --check cloudflare/assistant/src/index.js
           node --check cloudflare/assistant/src/google-calendar.js
           node --check cloudflare/assistant/src/google-events.js
+          node --check cloudflare/assistant/src/google-documents.js
       - name: Run complete sync and push regression tests
         run: node --test cloudflare/assistant/src/*.test.mjs

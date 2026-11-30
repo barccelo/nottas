@@ -2265,6 +2265,7 @@ html[data-theme="dark"] .assistantMentionLink{color:#80bbff}
 </style>
 <link rel="stylesheet" href="design-system.css">
 <link rel="stylesheet" href="nottas-updates.css">
+<link rel="stylesheet" href="nottas-google-docs.css">
 </head>
 <body>
 <div class="app">
@@ -11679,6 +11680,7 @@ html[data-theme="dark"] .assistantMentionLink{color:#80bbff}
   }
 
   window.NottasHandleBack=function(){
+    if(window.NottasDocs?.back?.())return true;
     if(closeNottasChoice())return true;
     if($("cardMetaOverlay").classList.contains("show")){closeCardMeta();return true}
     const active=document.activeElement;
@@ -11853,6 +11855,13 @@ html[data-theme="dark"] .assistantMentionLink{color:#80bbff}
   initActionPanelGestures();
   initNottasSelects();
   initializeTeamControls();
+  // Google Docs is an isolated read-only integration, not part of local-first state.
+  window.NottasDocsBridge={
+    connected:()=>assistantConfigured(),
+    request:(path,options)=>assistantRequest(path,options||{}),
+    oauth:url=>window.NottasNative?.openGoogleCalendarOAuth?.(url),
+    external:url=>window.NottasNative?.openGoogleDocument?.(url)
+  };
   load();
   initTaskTools();
   setTimeout(()=>{overdueReady=true;maybeAutoOpenOverdue()},1600);
@@ -11860,6 +11869,7 @@ html[data-theme="dark"] .assistantMentionLink{color:#80bbff}
 })();
 </script>
 <script src="nottas-updates.js"></script>
+<script src="nottas-google-docs.js"></script>
 </body>
 </html>
 

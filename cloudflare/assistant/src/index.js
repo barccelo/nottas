@@ -1,4 +1,5 @@
 import { callback as googleCallback, routes as googleCalendarRoutes } from "./google-calendar.js";
+import { docsOAuthCallback, docsRoutes } from "./google-documents.js";
 
 let cachedGoogleToken = null;
 let cachedGoogleTokenUntil = 0;
@@ -47,6 +48,9 @@ async function route(request, env) {
   if (path === "/v1/google/oauth/callback" && request.method === "GET") {
     return googleCallback(request, env);
   }
+  if (path === "/v1/docs/oauth/callback" && request.method === "GET") {
+    return docsOAuthCallback(request, env);
+  }
 
   // Browser WebSocket sessions cannot send Authorization headers. Authenticate
   // a token carried as a subprotocol, never in the URL/query string. The token
@@ -60,6 +64,8 @@ async function route(request, env) {
 
   const calendarResponse = await googleCalendarRoutes(request, url, auth, env);
   if (calendarResponse) return calendarResponse;
+  const docsResponse = await docsRoutes(request, url, auth, env);
+  if (docsResponse) return docsResponse;
 
   if (path === "/v1/me" && request.method === "GET") return me(auth, env);
   if (path === "/v1/auth/logout" && request.method === "POST") return revokeSession(request, auth, env);
