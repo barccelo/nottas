@@ -1,5 +1,12 @@
 # Nottas Design System — 1.3 (integración transversal)
 
+## Estado y responsable de Tarea (30/11/2026)
+
+- Usar las clases existentes cardMetaStatusChoice, stateGlyph, stateCopy y stateIndicator SVG del selector de Evento. Para cada estado hay icono y tono semántico, seleccionado con check real (no ✓ tipográfico).
+- Responsable se presenta en la misma hoja inferior, con iniciales y rol; no botón de contorno genérico ni menú vertical incrustado.
+- Chips y segmentado: tokens --ns-* 1.3, fondos ligeros, sin sombras clásicas; rotulación contextual Tarea / Evento.
+
+
 ## Modalidades Evento y Tarea (30/11/2026)
 
 - Control segmentado plano dentro del editor Evento / Tarea, reutilizando sus formularios.
