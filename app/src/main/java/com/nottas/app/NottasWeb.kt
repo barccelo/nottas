@@ -114,6 +114,23 @@ object NottasWeb {
             }
         }
 
+        // Only canonical Google Docs links are allowed to leave the lightweight viewer.
+        @JavascriptInterface
+        fun openGoogleDocument(documentUrl: String) {
+            val uri = try { Uri.parse(documentUrl) } catch (_: Throwable) { return }
+            if (uri.scheme != "https" || uri.host != "docs.google.com" ||
+                !Regex("^/document/d/[A-Za-z0-9_-]{10,150}/edit$").matches(uri.path ?: "")) return
+            mainHandler.post {
+                try {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, uri).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    })
+                } catch (_: Throwable) {
+                    // Browser installation is optional; the internal view remains usable.
+                }
+            }
+        }
+
         @JavascriptInterface
         fun isWakeEnabled(): Boolean = context
             .getSharedPreferences(PREFS, Context.MODE_PRIVATE)

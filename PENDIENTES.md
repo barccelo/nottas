@@ -1,5 +1,19 @@
 # Pendientes de Nottas
 
+## QA Google Docs · 0.27.127 · 30/11/2026
+
+- [x] Acceso Google Docs con OAuth aislado por usuario, tokens cifrados y sin cambios al calendario.
+- [x] Visor de documento a pantalla completa y comentarios de Google Docs API con permisos Google.
+- [x] Apertura al tocar enlaces en notas/tareas, botón opcional de edición completa en el navegador.
+- [x] Backend sin migración de las entidades sincronizadas, pruebas de rutas OAuth/Docs en GitHub.
+- [ ] **Usuario:** habilitar Docs API, registrar nuevo redirect y scope en Google Cloud; autorizar cada cuenta.
+- [ ] Verificar OAuth real en Android y web: vínculo privado, permisos de solo lectura y comentarios.
+- [ ] Probar documento con varias pestañas, tablas, imágenes, párrafos, comentario anclado, respuesta y resolución en Google Docs.
+- [ ] Verificar APK firmada en Release 0.27.127 y despliegue backend GitHub Actions.
+- [ ] Publicar actualización de la web de previsualización en Cloudflare y comprobar ambas plataformas.
+- [ ] Validar Android↔Web y offline↔online con tareas y notas durante uso del visor, sin regresiones.
+
+
 ## QA integración colaborativa 0.27.126 — 30/11/2026
 
 - [x] Revisión de tareas con permiso por rol y eventos auditados en servidor, bandeja «Por revisar».

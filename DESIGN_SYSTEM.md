@@ -1,5 +1,13 @@
 # Nottas Design System — 1.3 (integración transversal)
 
+## Visor Google Docs · 30/11/2026
+
+- Vista de documento a pantalla completa con controles planos integrados: Cerrar, Actualizar y Abrir en Google Docs. Sin iframe de login Google ni editor HTML duplicado.
+- Contenido con ancho cómodo, jerarquía tipográfica y fondos discretos; pestañas «Documento» / «Comentarios» y comentarios seleccionando un párrafo, sin sombras clásicas.
+- Los permisos y vínculos no se deducen del espacio de Nottas: Google verifica siempre la cuenta de cada persona. Si la representación es simplificada, ofrecer acceso al original.
+- Ningún estado del visor se introduce en `state.notes`, `state.tasks`, cursor de sincronización, WSS o FCM.
+
+
 ## Seguimiento y vínculos colaborativos (30/11/2026)
 
 - «Requiere revisión» es independiente de los estados Agendada, Diferida, Realizada. Se muestra como fila compacta y acciones planas dentro de la tarea, sin tarjetas con sombras.
