@@ -245,9 +245,17 @@
     $("editSubtasksToggle").setAttribute("aria-expanded",String(!!draft.subtasksExpanded));
   }
   function syncPin(){const b=$("editPinnedBtn");b.setAttribute("aria-pressed",String(draft?.pinned));b.title=draft?.pinned?"Quitar destacado":"Destacar";b.disabled=!!draft?.original?.payload.deletedAt}
+  function renderModality(){
+    const task=draft?.type==="task",work=task&&draft.itemKind==="task";
+    $("editorModalityRow").classList.toggle("hidden",!task);
+    $("editWorkStateRow").classList.toggle("hidden",!work);
+    $("editKindEvent").setAttribute("aria-pressed",String(!work));$("editKindTask").setAttribute("aria-pressed",String(work));
+    $("editWorkStatus").value=work?(draft.workStatus||"pending"):"pending";
+    if(task){$("editHeading").textContent=(draft.original?"Editar ":"Nuevo ")+(work?"tarea":"evento")}
+  }
   function renderApproval(){
     const ws=state.workspaces.find(x=>x.id===state.workspaceId);
-    const shared=ws?.kind==="assistant"&&draft?.type==="task";
+    const shared=ws?.kind==="assistant"&&draft?.type==="task"&&draft?.itemKind!=="task";
     $("editMeetingBox").classList.toggle("hidden",!shared);
     if(!shared)return;
     const status=draft.original?.payload.approvalStatus|| (ws?.role==="assistant"?"proposed":"confirmed");
@@ -290,7 +298,8 @@
     if($("editRecurrence").value!=="none")chip("ns-nav-refresh","Repetir","recurrence",true);
     if($("editPriority").value==="high")chip("ns-nav-pinned","Prioridad alta","priority",true);
     const space=state.workspaces.find(w=>w.id===(draft.original?.workspaceId||state.workspaceId));
-    if(space?.kind==="assistant"){
+    if(draft.itemKind==="task")chip("ns-nav-done",({pending:"Pendiente",in_progress:"En proceso",waiting:"En espera",done:"Realizada"})[draft.workStatus]||"Pendiente","status",true);
+    else if(space?.kind==="assistant"){
       const labels={scheduled:"Agendada",deferred:"Diferida",realized:"Realizada",not_realized:"No realizada",cancelled:"Cancelada"};
       chip("ns-users",labels[$("editMeetingStatus").value]||"Estado","status",true);
     }
@@ -369,7 +378,7 @@
     hideCategoryMenu();
     state.current=item;
     const type=item?.entityType||"note",p=item?.payload||{};
-    draft={original:item,type,blocks:sourceBlocks(p),items:type==="task"?sourceItems(p):[],pinned:!!p.pinned,approvalStatus:null,subtasksExpanded:!item||!((p.items||p.subtasks||[]).length),completedExpanded:false,advancedExpanded:false};
+    draft={original:item,type,itemKind:p.itemKind==="task"?"task":"event",workStatus:p.done?"done":(["pending","in_progress","waiting"].includes(p.workStatus)?p.workStatus:"pending"),blocks:sourceBlocks(p),items:type==="task"?sourceItems(p):[],pinned:!!p.pinned,approvalStatus:null,subtasksExpanded:!item||!((p.items||p.subtasks||[]).length),completedExpanded:false,advancedExpanded:false};
     $("type").value=type;$("type").disabled=!!item;
     $("title").value=type==="task"?String(p.text||""):String(p.title||"");
     fillCategories(item?.workspaceId||state.workspaceId,p.category);
@@ -399,7 +408,7 @@
     updateDateShortcuts();
     $("quickScheduleHint").classList.add("hidden");
     $("editError").textContent="";
-    configure();
+    configure();renderModality();
     $("editor").showModal();
     if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
     // A saved title means reading mode; an empty title starts in edit mode.
@@ -519,7 +528,9 @@
       }else{
         payload.text=$("title").value.trim();
         if(!original||payload.text!==original.payload.text)payload.textHtml=escape(payload.text);
-        payload.done=$("done").checked;
+        payload.itemKind=draft.itemKind;
+        payload.done=draft.itemKind==="task"?draft.workStatus==="done":$("done").checked;
+        payload.workStatus=draft.itemKind==="task"?(payload.done?"done":draft.workStatus):"pending";
         const filterItems=nodes=>nodes.map(n=>({...n,children:filterItems(n.children||[])})).filter(n=>n.text.trim()||n.children.length);
         const items=filterItems(clone(draft.items));
         syncParents(items);
@@ -542,13 +553,16 @@
           payload.meetingHistory=[];
         }
         const shared=state.workspaces.find(w=>w.id===(original?.workspaceId||state.workspaceId))?.kind==="assistant";
-        if(shared){
+        if(shared&&draft.itemKind!=="task"){
           payload.meetingTracked=true;
           payload.meetingStatus=$("editMeetingStatus").value;
           payload.meetingNote=$("editMeetingNote").value.slice(0,500);
           if(draft.approvalStatus){
             payload.approvalStatus=draft.approvalStatus;payload.requiresApproval=false;
           }
+        }
+        if(draft.itemKind==="task"){
+          payload.meetingTracked=false;payload.meetingStatus="scheduled";payload.approvalStatus="confirmed";payload.requiresApproval=false;
         }
         if(payload.dueDate&&payload.endDate&&payload.endDate<=payload.dueDate)payload.endDate="";
         if(!payload.dueDate){payload.endDate="";payload.dueTime="";payload.endTime="";payload.reminders=[];payload.reminder="none"}
@@ -596,7 +610,7 @@
     }
     return accepted;
   }
-  function toggleTask(id){return quick(id,p=>{p.done=!p.done;if(p.meetingTracked&&["scheduled","realized"].includes(p.meetingStatus))p.meetingStatus=p.done?"realized":"scheduled"})}
+  function toggleTask(id){return quick(id,p=>{p.done=!p.done;if(p.itemKind==="task")p.workStatus=p.done?"done":"pending";if(p.meetingTracked&&["scheduled","realized"].includes(p.meetingStatus))p.meetingStatus=p.done?"realized":"scheduled"})}
   function toggleItem(item,nodeId){return quick(item,p=>{
     const root=sourceItems(p),node=locate(root,nodeId);if(!node)return;
     setAll(node,!node.done);syncParents(root);
@@ -606,6 +620,10 @@
     const blocks=sourceBlocks(p),n=locate(blocks,blockId);if(!n||n.type!=="checklist")return;
     n.checked=!n.checked;p.blocks=blocks;p.body=blocksText(blocks);
   })}
+  $("editKindEvent").addEventListener("click",()=>{if(!draft)return;draft.itemKind="event";renderModality();renderApproval();renderMetaChips()});
+  $("editKindTask").addEventListener("click",()=>{if(!draft)return;draft.itemKind="task";draft.workStatus=$("done").checked?"done":"pending";renderModality();renderApproval();renderMetaChips()});
+  $("editWorkStatus").addEventListener("change",()=>{if(!draft)return;draft.workStatus=$("editWorkStatus").value;$("done").checked=draft.workStatus==="done";renderMetaChips()});
+  $("done").addEventListener("change",()=>{if(draft?.itemKind==="task"){draft.workStatus=$("done").checked?"done":"pending";renderModality();renderMetaChips()}});
   $("editCategoryTrigger").addEventListener("click",()=>{
     const menu=$("editCategoryMenu");
     const open=menu.classList.toggle("hidden")===false;
