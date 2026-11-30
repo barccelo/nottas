@@ -739,6 +739,7 @@ export function applyTaskReview(previous, incoming, role, actorId, timestamp = D
 }
 
 export function keepIncompleteProposalPending(previous,payload) {
+  if(payload.itemKind==="task")return payload;
   const proposed=["proposed","changes_requested"].includes(previous?.approvalStatus);
   const confirming=["confirmed","scheduled"].includes(payload.approvalStatus);
   if(proposed&&confirming&&(!/^\d{4}-\d{2}-\d{2}$/.test(String(payload.dueDate||""))||
@@ -809,6 +810,10 @@ async function pushSync(request, auth, env) {
     if (!current) payload.createdBy = auth.userId;
     else payload.createdBy = safeJson(current.payload_json, {}).createdBy || auth.userId;
 
+    if (entityType === "task") {
+      payload.itemKind=payload.itemKind==="task"?"task":"event";
+      payload.workStatus=payload.done?"done":(["pending","in_progress","waiting"].includes(payload.workStatus)?payload.workStatus:"pending");
+    }
     if (entityType === "task" && membershipRoles.get(workspaceId) === "assistant") {
       const currentPayload = current ? safeJson(current.payload_json, {}) : null;
       const currentStatus = currentPayload?.approvalStatus || "confirmed";
@@ -824,7 +829,7 @@ async function pushSync(request, auth, env) {
       if (currentPayload) {
         const oldHistory = Array.isArray(currentPayload.meetingHistory)
           ? currentPayload.meetingHistory.slice(-49) : [];
-        payload.meetingTracked = true;
+        payload.meetingTracked = payload.itemKind !== "task";
         payload.meetingStatus = ["scheduled", "deferred", "realized", "not_realized", "cancelled"].includes(payload.meetingStatus)
           ? payload.meetingStatus : (currentPayload.meetingStatus || "scheduled");
         payload.meetingNote = String(payload.meetingNote || "").slice(0,500);
@@ -857,8 +862,9 @@ async function pushSync(request, auth, env) {
         payload.meetingStatus = ["scheduled", "deferred", "realized", "not_realized", "cancelled"].includes(payload.meetingStatus) ? payload.meetingStatus : "scheduled";
         payload.meetingHistory = [];
       }
-      payload.approvalStatus = requestedStatus;
-      payload.requiresApproval = ["proposed","changes_requested"].includes(requestedStatus);
+      payload.approvalStatus = payload.itemKind==="task"?"confirmed":requestedStatus;
+      payload.requiresApproval = payload.itemKind==="task"?false:["proposed","changes_requested"].includes(requestedStatus);
+      if(payload.itemKind==="task"){payload.meetingTracked=false;payload.meetingStatus="scheduled"}
     }
 
     if(entityType==="task"){
@@ -917,7 +923,7 @@ async function pushSync(request, auth, env) {
       }
       // Compact, server-authoritative schedule changes reach Android even with
       // the app closed. Never put the full task body/subtasks into FCM data.
-      const scheduleFields = ["text","dueDate","endDate","dueTime","endTime","reminders",
+      const scheduleFields = ["text","itemKind","workStatus","dueDate","endDate","dueTime","endTime","reminders",
         "reminder","approvalStatus","meetingStatus","done","completedDates","deletedAt"];
       const relevant = !previous || scheduleFields.some(key =>
         JSON.stringify(previous[key] ?? null) !== JSON.stringify(payload[key] ?? null));
@@ -946,7 +952,7 @@ async function pushSync(request, auth, env) {
           (!previous || previous.approvalStatus !== payload.approvalStatus || changedDate);
         const deferredNeedsAttention = payload.meetingStatus === "deferred" &&
           (!previous || previous.meetingStatus !== "deferred");
-        if (approvalNeedsAction || deferredNeedsAttention) {
+        if (payload.itemKind!=="task" && (approvalNeedsAction || deferredNeedsAttention)) {
           const prefix = payload.approvalStatus === "changes_requested" ? "Solicitan nueva fecha: " :
             deferredNeedsAttention ? "Evento diferido: " : "";
           proposalSignals.set(workspaceId, {
