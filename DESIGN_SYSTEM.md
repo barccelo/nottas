@@ -1,5 +1,13 @@
 # Nottas Design System — 1.3 (integración transversal)
 
+## Seguimiento y vínculos colaborativos (30/11/2026)
+
+- «Requiere revisión» es independiente de los estados Agendada, Diferida, Realizada. Se muestra como fila compacta y acciones planas dentro de la tarea, sin tarjetas con sombras.
+- «Por revisar» aparece junto a «Por agendar», «Sin cerrar» y «Diferidas»; reutiliza tipografía, contadores y presentación del centro del director.
+- Los vínculos @ en mensajes se muestran con el azul Nottas, sin etiquetas invasivas. La búsqueda aparece únicamente al teclear @ y respeta los permisos del espacio actual.
+- Completar fecha/hora es una hoja modal de Nottas con los controles ausentes; nunca confirmar una propuesta a medias.
+
+
 **Estado:** integración transversal de superficies, tipografía, selección y alineación en las pantallas reales, con excepciones funcionales documentadas. La revisión visual en dispositivos reales sigue pendiente.  
 **Inicio:** 3 de noviembre de 2026.  
 **Catálogo visual:** Ajustes → Acerca de Nottas → Componentes de Nottas.  

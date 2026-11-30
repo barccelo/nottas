@@ -2230,6 +2230,38 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
 .noteBlocksEditor[contenteditable="true"]{outline:0;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
 .noteBlocksEditor .richText{-webkit-user-select:text;user-select:text}
 .noteBlocksEditor .blockMarker,.noteBlocksEditor .noteBlockType,.noteBlocksEditor .noteBlockCheck,.noteBlocksEditor .noteBlockChild,.noteBlocksEditor .hierarchyMoreBtn{-webkit-user-select:none;user-select:none}
+
+/* Review follows Nottas flat design, without a second event status system. */
+.taskReviewCard{margin:12px 0 24px;border-top:1px solid rgba(118,118,128,.15);padding:11px 2px;color:inherit}
+.taskReviewToggle{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px}
+.taskReviewToggle>span:first-child{display:flex;flex-direction:column;gap:3px}
+.taskReviewToggle strong{font-size:14px;font-weight:650}
+.taskReviewToggle small{color:#8e8e93;font-size:12px;line-height:1.35}
+.taskReviewState{font-size:12px;font-weight:650;color:#1677ff;margin:8px 0}
+.taskReviewComment{width:100%;border:1px solid rgba(118,118,128,.24);background:transparent;color:inherit;border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;resize:vertical;min-height:55px;box-shadow:none}
+.taskReviewButtons{display:flex;gap:8px;flex-wrap:wrap;margin:9px 0}
+.taskReviewButtons button{min-height:43px;border:0;border-radius:12px;padding:9px 14px;font-size:13px;font-weight:640}
+.taskReviewPrimary{color:#fff;background:#1677ff}
+.taskReviewSecondary{color:inherit;background:rgba(118,118,128,.12)}
+.taskReviewHistory{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.taskReviewHistory>div{font-size:11px;color:#8e8e93;line-height:1.4;border-top:1px solid rgba(118,118,128,.12);padding-top:7px}
+html[data-theme="dark"] .taskReviewSecondary{background:#29292d}
+
+.directorScheduleSheet{width:min(480px,100%);background:var(--surface,#f5f5f7);box-shadow:none;padding:17px 18px calc(22px + env(safe-area-inset-bottom))}
+.directorScheduleHint{color:#8e8e93;font-size:13px;line-height:1.45;margin:4px 0 18px}
+.directorScheduleField{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:650;margin-bottom:12px}
+.directorScheduleActions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+html[data-theme="dark"] .directorScheduleSheet{background:#1c1c1e;color:#f5f5f7}
+
+.assistantNoticeComposer{position:relative}
+.assistantMentionResults{position:absolute;bottom:calc(100% - 5px);left:0;right:0;z-index:11;background:#f5f5f7;border:1px solid rgba(118,118,128,.22);border-radius:13px;max-height:210px;overflow:auto;padding:5px}
+.assistantMentionResults button{display:flex;flex-direction:column;gap:2px;align-items:flex-start;width:100%;text-align:left;border:0;background:transparent;color:inherit;padding:10px 12px;border-radius:9px}
+.assistantMentionResults button:active{background:rgba(22,119,255,.12)}
+.assistantMentionResults strong{font-size:13px;font-weight:630;overflow-wrap:anywhere}
+.assistantMentionResults small{font-size:11px;color:#8e8e93}
+.assistantMentionLink{display:inline;color:#1677ff;font:inherit;font-weight:650;line-height:inherit;border:0;background:transparent;padding:0;cursor:pointer;text-align:left;overflow-wrap:anywhere}
+html[data-theme="dark"] .assistantMentionResults{background:#29292d;border-color:#444448}
+html[data-theme="dark"] .assistantMentionLink{color:#80bbff}
 </style>
 <link rel="stylesheet" href="design-system.css">
 <link rel="stylesheet" href="nottas-updates.css">
@@ -2740,6 +2772,21 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
           <div id="taskCompletedSection"></div>
         </div>
       </div>
+
+
+      <section id="taskReviewCard" class="taskReviewCard hidden" aria-label="Revisión de la tarea">
+        <label class="taskReviewToggle"><span><strong>Requiere revisión</strong><small>Solicita una confirmación cuando el trabajo esté listo.</small></span><span class="iosSwitch"><input id="taskReviewRequired" type="checkbox"><span aria-hidden="true"></span></span></label>
+        <div id="taskReviewDetails" class="hidden">
+          <div class="taskReviewState" id="taskReviewStatus"></div>
+          <textarea id="taskReviewComment" class="taskReviewComment" maxlength="500" rows="2" placeholder="Comentario opcional para la revisión"></textarea>
+          <div class="taskReviewButtons">
+            <button type="button" id="taskSendReview" class="taskReviewPrimary hidden">Enviar para revisión</button>
+            <button type="button" id="taskApproveReview" class="taskReviewPrimary hidden">Aprobar</button>
+            <button type="button" id="taskRequestReviewChanges" class="taskReviewSecondary hidden">Solicitar correcciones</button>
+          </div>
+          <div id="taskReviewHistory" class="taskReviewHistory"></div>
+        </div>
+      </section>
 
       <div id="taskListPanel" class="noteActionPanel hidden" aria-hidden="true">
         <div class="noteActionPanelHandle"></div>
@@ -3317,6 +3364,7 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
       <div id="assistantNoticePresets" class="assistantNoticePresets"></div>
     </div>
     <div class="assistantNoticeComposer">
+      <div id="assistantMentionResults" class="assistantMentionResults hidden" role="listbox" aria-label="Tareas y notas para enlazar"></div>
       <textarea id="assistantNoticeText" class="assistantNoticeInput" rows="2" maxlength="280" placeholder="Escribir mensaje…"></textarea>
       <div id="assistantNoticeStatus" class="assistantNoticeStatus" aria-live="polite"></div>
       <div class="assistantNoticeFooter"><span id="assistantNoticeCount" class="assistantNoticeCount">0 / 280</span><button id="assistantNoticeSend" class="btn" type="button">Enviar</button></div>
@@ -3355,7 +3403,8 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
     <p id="directorInboxIntro" class="directorInboxIntro hidden" aria-hidden="true"></p>
     <div id="directorInboxTabs" class="directorInboxTabs" role="tablist" aria-label="Tipo de seguimiento">
       <button type="button" data-director-tab="proposals" role="tab" aria-selected="true">Por agendar <span id="directorCountProposals">0</span></button>
-      <button type="button" data-director-tab="review" role="tab" aria-selected="false">Sin cerrar <span id="directorCountReview">0</span></button>
+      <button type="button" data-director-tab="deliverables" role="tab" aria-selected="false">Por revisar <span id="directorCountDeliverables">0</span></button>
+       <button type="button" data-director-tab="review" role="tab" aria-selected="false">Sin cerrar <span id="directorCountReview">0</span></button>
       <button type="button" data-director-tab="deferred" role="tab" aria-selected="false">Diferidas <span id="directorCountDeferred">0</span></button>
     </div>
     <div id="directorInboxItems" class="directorInboxItems" aria-live="polite"></div>
@@ -3363,6 +3412,20 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
     <button id="directorInboxLater" class="directorInboxLater" type="button">Revisar después</button>
   </div>
 </div>
+
+<div id="directorScheduleOverlay" class="overlay" aria-hidden="true">
+  <div class="sheet directorScheduleSheet" role="dialog" aria-modal="true" aria-labelledby="directorScheduleHeading">
+    <div class="sheetHandle"></div>
+    <div class="sheetHeader"><h2 id="directorScheduleHeading">Completar evento</h2><button id="directorScheduleClose" type="button" class="closeBtn" aria-label="Cerrar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5 12.5 12.5M12.5 3.5 3.5 12.5"></path></svg></button></div>
+    <p class="directorScheduleHint">Antes de confirmar, completa la fecha y la hora que faltan.</p>
+    <form id="directorScheduleForm">
+      <label id="directorScheduleDateField" class="directorScheduleField">Fecha<input id="directorScheduleDate" type="date" class="dateInput"></label>
+      <label id="directorScheduleTimeField" class="directorScheduleField">Hora<input id="directorScheduleTime" type="time" class="timeInput" step="300"></label>
+      <div class="directorScheduleActions"><button id="directorScheduleCancel" type="button" class="btn secondary">Cancelar</button><button type="submit" class="btn primary">Completar y confirmar</button></div>
+    </form>
+  </div>
+</div>
+
 <div id="cardMetaOverlay" class="overlay" aria-hidden="true">
   <div class="sheet cardMetaSheet" role="dialog" aria-modal="true" aria-labelledby="cardMetaHeading">
     <div class="cardMetaTop">
@@ -3848,7 +3911,11 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
     });
     o.workspaces=workspaces;
     o.assistant={serverUrl:String(assistantRaw.serverUrl||""),userId:String(assistantRaw.userId||""),displayName:String(assistantRaw.displayName||""),cursor:Number(assistantRaw.cursor)||0,personalWorkspaceId:personalId,lastSyncAt:assistantRaw.lastSyncAt||null,pushRegisteredAt:assistantRaw.pushRegisteredAt||null,hiddenWorkspaceIds:Array.isArray(assistantRaw.hiddenWorkspaceIds)?assistantRaw.hiddenWorkspaceIds.filter(x=>typeof x==="string").slice(0,100):[],firebase:assistantRaw.firebase&&typeof assistantRaw.firebase==="object"?assistantRaw.firebase:{}};
-    o.tasks=(Array.isArray(o.tasks)?o.tasks:[]).filter(Boolean).map(t=>{const items=normalizeTaskItems(t.items,t.subtasks);syncTaskTreeDone(items);const blocks=normalizeNoteBlocks(t.blocks,t.body);const body=noteBlocksText(blocks)||String(t.body||"");const text=String(t.text??t.title??"");return {id:String(t.id||makeId("t")),text,textHtml:sanitizeInlineHtml(t.textHtml||plainToInlineHtml(text)),body,blocks,workspaceId:String(t.workspaceId||personalId),createdBy:String(t.createdBy||""),updatedBy:String(t.updatedBy||""),approvalStatus:["proposed","scheduled","confirmed","rejected","changes_requested","cancelled"].includes(t.approvalStatus)?t.approvalStatus:"confirmed",requiresApproval:!!t.requiresApproval,assignedTo:String(t.assignedTo||""),proposalMessage:String(t.proposalMessage||""),locationText:String(t.locationText||"").slice(0,200),
+    o.tasks=(Array.isArray(o.tasks)?o.tasks:[]).filter(Boolean).map(t=>{const items=normalizeTaskItems(t.items,t.subtasks);syncTaskTreeDone(items);const blocks=normalizeNoteBlocks(t.blocks,t.body);const body=noteBlocksText(blocks)||String(t.body||"");const text=String(t.text??t.title??"");return {id:String(t.id||makeId("t")),text,textHtml:sanitizeInlineHtml(t.textHtml||plainToInlineHtml(text)),body,blocks,workspaceId:String(t.workspaceId||personalId),createdBy:String(t.createdBy||""),updatedBy:String(t.updatedBy||""),approvalStatus:["proposed","scheduled","confirmed","rejected","changes_requested","cancelled"].includes(t.approvalStatus)?t.approvalStatus:"confirmed",requiresApproval:!!t.requiresApproval,assignedTo:String(t.assignedTo||""),proposalMessage:String(t.proposalMessage||""),reviewRequired:!!t.reviewRequired,
+       reviewStatus:!!t.reviewRequired&&["draft","pending","changes_requested","approved"].includes(t.reviewStatus)?t.reviewStatus:(t.reviewRequired?"draft":"none"),
+       reviewComment:String(t.reviewComment||"").slice(0,500),reviewRequestedBy:String(t.reviewRequestedBy||"").slice(0,100),
+       reviewHistory:(Array.isArray(t.reviewHistory)?t.reviewHistory:[]).filter(e=>e&&typeof e==="object").slice(-40).map(e=>({at:Number(e.at)||0,by:String(e.by||"").slice(0,100),status:String(e.status||"draft"),note:String(e.note||"").slice(0,500)})),
+       locationText:String(t.locationText||"").slice(0,200),
       meetingTracked:workspaces.some(w=>w.id===String(t.workspaceId||personalId)&&w.kind==="assistant")?true:!!t.meetingTracked,
       meetingStatus:["scheduled","deferred","realized","not_realized","cancelled"].includes(t.meetingStatus)?t.meetingStatus:"scheduled",
       meetingNote:String(t.meetingNote||"").slice(0,500),
@@ -4121,6 +4188,12 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
       if(item&&submitted&&item.syncState==="pending"&&
          Number(item.rev)===submitted.rev&&String(item.updatedAt)===submitted.updatedAt){
         item.rev=Math.max(Number(item.rev)||1,Number(a.rev)||1);
+        // Adopt server-owned review fields only for the exact submitted revision.
+        if(a.entityType==="task"&&a.payload){
+          for(const key of ["reviewRequired","reviewStatus","reviewComment","reviewRequestedBy","reviewHistory","approvalStatus","requiresApproval"]){
+            if(Object.prototype.hasOwnProperty.call(a.payload,key))item[key]=cloneSerializable(a.payload[key]);
+          }
+        }
         item.syncState="synced";
       }
     });
@@ -4418,6 +4491,101 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
       refreshAssistantMessageThread();
     }
   }
+
+  // A mention remains human-readable while composing, then becomes a stable ID.
+  // Messages continue using the existing 280-character body column.
+  let assistantComposerMentions=[],assistantReferenceReturn=null;
+  function referenceMarkup(type,id,title){
+    return "[["+type+":"+id+"|"+String(title||"Elemento").replace(/[|\[\]\r\n]/g," ").slice(0,75)+"]]";
+  }
+  function serializeComposerMentions(raw){
+    let out=String(raw||"");
+    for(const entry of assistantComposerMentions){
+      const index=out.indexOf(entry.label);
+      if(index>=0)out=out.slice(0,index)+referenceMarkup(entry.type,entry.id,entry.title)+out.slice(index+entry.label.length);
+    }
+    return out;
+  }
+  function hideAssistantMentionResults(){
+    $("assistantMentionResults").classList.add("hidden");$("assistantMentionResults").replaceChildren();
+  }
+  function assistantMentionQuery(){
+    const input=$("assistantNoticeText"),before=input.value.slice(0,input.selectionStart);
+    return before.match(/(?:^|[\s([{])@([^@\r\n]{0,48})$/u);
+  }
+  function renderAssistantMentionResults(){
+    const input=$("assistantNoticeText"),match=assistantMentionQuery();
+    if(!match||!isSharedWorkspace()){hideAssistantMentionResults();return}
+    const query=match[1].trim().toLocaleLowerCase("es");
+    const wid=currentWorkspaceId(),items=[
+      ...(state.tasks||[]).filter(t=>t.workspaceId===wid&&!t.deletedAt).map(t=>({type:"task",id:t.id,title:String(t.text||"Sin título")})),
+      ...(state.notes||[]).filter(n=>n.workspaceId===wid&&!n.deletedAt).map(n=>({type:"note",id:n.id,title:String(n.title||"Sin título")}))
+    ].filter(x=>!query||x.title.toLocaleLowerCase("es").includes(query)).slice(0,12);
+    const box=$("assistantMentionResults");box.replaceChildren();
+    for(const item of items){
+      const button=document.createElement("button");button.type="button";button.setAttribute("role","option");
+      const title=document.createElement("strong");title.textContent=item.title;
+      const label=document.createElement("small");label.textContent=item.type==="task"?"Tarea · Oficina":"Nota · Oficina";
+      button.append(title,label);
+      button.addEventListener("pointerdown",e=>e.preventDefault());
+      button.addEventListener("click",()=>{
+        const selection=input.selectionStart,before=input.value.slice(0,selection);
+        const live=assistantMentionQuery();if(!live)return;
+        const start=before.length-live[0].length+live[0].lastIndexOf("@");
+        const visible="@"+item.title.slice(0,75);
+        const next=input.value.slice(0,start)+visible+" "+input.value.slice(selection);
+        if(next.length>280){showToast("El mensaje supera los 280 caracteres");return}
+        input.value=next;
+        assistantComposerMentions.push({...item,label:visible});
+        const caret=start+visible.length+1;
+        input.focus();input.setSelectionRange(caret,caret);
+        hideAssistantMentionResults();updateAssistantNoticeCount();
+      });
+      box.append(button);
+    }
+    box.classList.toggle("hidden",!items.length);
+  }
+  function linkedAssistantMessageHtml(body){
+    const raw=String(body||""),pattern=/\[\[(task|note):([A-Za-z0-9._-]{1,120})\|([^\]\r\n]{1,80})\]\]/g;
+    let html="",last=0,match;
+    while((match=pattern.exec(raw))){
+      html+=esc(raw.slice(last,match.index));
+      html+='<button type="button" class="assistantMentionLink" data-mention-kind="'+match[1]+
+        '" data-mention-id="'+esc(match[2])+'">@'+esc(match[3])+'</button>';
+      last=pattern.lastIndex;
+    }
+    return html+esc(raw.slice(last));
+  }
+  async function openAssistantReference(kind,id,workspaceId){
+    if(!["task","note"].includes(kind))return;
+    const ws=state.workspaces.find(w=>w.id===workspaceId);
+    if(!ws||ws.kind!=="assistant"||!assistantWorkspaceAuthorized(ws)){showToast("No tienes acceso a este elemento");return}
+    let item=(kind==="task"?state.tasks:state.notes).find(x=>x.id===id&&x.workspaceId===workspaceId&&!x.deletedAt);
+    if(!item){await assistantSync(true,true);item=(kind==="task"?state.tasks:state.notes).find(x=>x.id===id&&x.workspaceId===workspaceId&&!x.deletedAt)}
+    if(!item){showToast("Este elemento ya no está disponible");return}
+    assistantReferenceReturn={workspaceId:currentWorkspaceId(),mode,category:activeCategory,tag:activeTag,trash};
+    closeOverlay("assistantNoticeOverlay");
+    activeWorkspaceId=workspaceId;mode=kind==="task"?"tasks":"notes";activeCategory="all";activeTag="";trash=false;
+    saveUI();render();
+    if(kind==="task")openTask(item,null,{autoFocus:false});else openNote(item);
+  }
+  function returnFromAssistantReference(){
+    const old=assistantReferenceReturn;if(!old)return;
+    assistantReferenceReturn=null;activeWorkspaceId=old.workspaceId;mode=old.mode;activeCategory=old.category;activeTag=old.tag;trash=old.trash;
+    saveUI();render();openAssistantNotice();toggleAssistantNoticeHistory(true);
+  }
+  function bindAssistantMentions(){
+    const input=$("assistantNoticeText");
+    input.addEventListener("input",renderAssistantMentionResults);
+    input.addEventListener("keyup",renderAssistantMentionResults);
+    input.addEventListener("click",renderAssistantMentionResults);
+    input.addEventListener("keydown",e=>{if(e.key==="Escape")hideAssistantMentionResults()});
+    $("assistantNoticeThread").addEventListener("click",e=>{
+      const btn=e.target.closest(".assistantMentionLink");if(!btn)return;
+      openAssistantReference(btn.dataset.mentionKind,btn.dataset.mentionId,assistantMessageWorkspace);
+    });
+  }
+
   let assistantMessageWorkspace="",assistantMessageUnread=0,assistantMessagesLoading=false;
   function renderAssistantMessageBadge(){
     $("assistantMessageBadge").classList.toggle("hidden",assistantMessageUnread<=0);
@@ -4434,7 +4602,7 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
       assistantMessageUnread=Number(data.unread)||0;renderAssistantMessageBadge();
       const rows=Array.isArray(data.messages)?data.messages.slice(-24):[];
       thread.innerHTML=rows.length?rows.map(row=>
-        '<div class="assistantNoticeBubble'+(row.mine?" mine":"")+'">'+esc(row.body||"")+
+        '<div class="assistantNoticeBubble'+(row.mine?" mine":"")+'">'+linkedAssistantMessageHtml(row.body||"")+
         '<div class="assistantNoticeBubbleMeta">'+esc(row.mine?"Tú":row.fromName||"Asistente")+
         ' · '+esc(new Date(row.createdAt||Date.now()).toLocaleString("es",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))+
         (row.mine&&row.readAt?" · Leído":"")+'</div></div>'
@@ -4460,20 +4628,20 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
     const ws=currentWorkspace();
     if(!assistantConfigured()||ws?.kind!=="assistant"||!assistantWorkspaceAuthorized(ws)){showToast("Selecciona un espacio compartido conectado.");return}
     $("assistantNoticeTitle").textContent=ws.role==="owner"?"Mensajes al asistente":"Mensajes al jefe";
-    $("assistantNoticeText").value="";$("assistantNoticeStatus").textContent="";assistantNoticeSending=false;
+    $("assistantNoticeText").value="";assistantComposerMentions=[];hideAssistantMentionResults();$("assistantNoticeStatus").textContent="";assistantNoticeSending=false;
     renderAssistantNoticePresets();updateAssistantNoticeCount();openOverlay("assistantNoticeOverlay");
     toggleAssistantNoticeHistory(false);
     $("assistantNoticeThread").textContent="Cargando mensajes…";
     refreshAssistantMessageThread();
   }
   function updateAssistantNoticeCount(){
-    const text=$("assistantNoticeText").value;
-    $("assistantNoticeCount").textContent=text.length+" / 280";
-    $("assistantNoticeSend").disabled=assistantNoticeSending||!text.trim()||text.length>280;
+    const text=$("assistantNoticeText").value,stored=serializeComposerMentions(text);
+    $("assistantNoticeCount").textContent=stored.length+" / 280";
+    $("assistantNoticeSend").disabled=assistantNoticeSending||!text.trim()||stored.length>280;
   }
   let assistantNoticeSending=false;
   async function sendAssistantNotice(preset){
-    const ws=currentWorkspace(),message=String(typeof preset==="string"?preset:$("assistantNoticeText").value).trim();
+    const ws=currentWorkspace(),message=String(typeof preset==="string"?preset:serializeComposerMentions($("assistantNoticeText").value)).trim();
     if(assistantNoticeSending||!message||message.length>280||ws?.kind!=="assistant"||!assistantWorkspaceAuthorized(ws)||!assistantConfigured())return;
     $("assistantNoticeText").blur();
     assistantNoticeSending=true;
@@ -4483,7 +4651,7 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
     try{
       const result=await assistantRequest("/v1/workspaces/"+encodeURIComponent(ws.id)+"/messages",{method:"POST",body:{message}});
       $("assistantNoticeStatus").textContent=result.pushAccepted?"":"Reintentando entrega automática…";
-      $("assistantNoticeText").value="";
+      $("assistantNoticeText").value="";assistantComposerMentions=[];hideAssistantMentionResults();
       showToast("Mensaje guardado");
       await refreshAssistantMessageThread();
     }catch(error){
@@ -4601,7 +4769,41 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
   function closeDirectorDiscard(){
     directorDiscardTarget=null;closeOverlay("directorDiscardOverlay");
   }
-  async function directorResolveProposal(item,newStatus){
+
+  function validProposalDate(value){
+    const text=String(value||"");
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(text))return false;
+    const d=new Date(text+"T12:00:00Z");
+    return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===text;
+  }
+  function validProposalTime(value){return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(value||""))}
+  let directorScheduleDraft=null;
+  function showDirectorScheduleDialog(item,task,status="scheduled"){
+    directorScheduleDraft={item,status};
+    $("directorScheduleDate").value=task.dueDate||"";
+    $("directorScheduleTime").value=task.dueTime||"";
+    $("directorScheduleDateField").classList.toggle("hidden",validProposalDate(task.dueDate));
+    $("directorScheduleTimeField").classList.toggle("hidden",validProposalTime(task.dueTime));
+    openOverlay("directorScheduleOverlay");
+  }
+  function closeDirectorScheduleDialog(){
+    directorScheduleDraft=null;closeOverlay("directorScheduleOverlay");
+  }
+  function initDirectorScheduleDialog(){
+    $("directorScheduleClose").addEventListener("click",closeDirectorScheduleDialog);
+    $("directorScheduleCancel").addEventListener("click",closeDirectorScheduleDialog);
+    $("directorScheduleOverlay").addEventListener("click",e=>{if(e.target===$("directorScheduleOverlay"))closeDirectorScheduleDialog()});
+    $("directorScheduleForm").addEventListener("submit",e=>{
+      e.preventDefault();
+      const draft=directorScheduleDraft;if(!draft)return;
+      const date=$("directorScheduleDate").value,time=$("directorScheduleTime").value;
+      if(!validProposalDate(date)||!validProposalTime(time)){showToast("Completa una fecha y hora válidas");return}
+      closeDirectorScheduleDialog();
+      directorResolveProposal(draft.item,draft.status,{dueDate:date,dueTime:time});
+    });
+  }
+
+  async function directorResolveProposal(item,newStatus,completedSchedule=null){
     if(!item)return;
     const ws=state.workspaces.find(w=>w.id===item.workspaceId);
     if(!assistantWorkspaceIsOwner(ws)){showToast("Sin permiso para resolver la propuesta");return}
@@ -4609,8 +4811,23 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
     if(!task){await assistantSync(true,true);task=state.tasks.find(t=>t.id===item.id&&t.workspaceId===item.workspaceId&&!t.deletedAt)}
     if(!task){showToast("No se pudo recuperar la propuesta");return}
     if(!["proposed","changes_requested"].includes(task.approvalStatus)){refreshDirectorProposals(true);showToast("Esta propuesta ya fue resuelta");return}
+    if(newStatus==="scheduled"||newStatus==="confirmed"){
+      const date=completedSchedule?.dueDate||task.dueDate||"";
+      const time=completedSchedule?.dueTime||task.dueTime||"";
+      if(!validProposalDate(date)||!validProposalTime(time)){
+        showDirectorScheduleDialog(item,{dueDate:date,dueTime:time},newStatus);return;
+      }
+      task.dueDate=date;task.dueTime=time;
+      if(task.endDate&&task.endDate<date)task.endDate="";
+    }
     task.approvalStatus=newStatus;
     task.requiresApproval=false;
+    if(editingTaskId===task.id){
+      editorTaskApprovalStatus=newStatus;editorTaskRequiresApproval=false;
+      $("taskDate").value=task.dueDate||"";$("taskTime").value=task.dueTime||"";
+      $("taskEndDate").value=task.endDate||"";
+      syncTaskTimeButton();syncTaskInlineForm();syncAssistantTaskStrip();
+    }
     if(newStatus==="confirmed"||newStatus==="scheduled"){
       task.meetingStatus="scheduled";
       if(!taskReminderOffsets(task).length){
@@ -4637,7 +4854,7 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
     if(directorInboxSessionShown&&!directorInboxCheckPending)return;
     const hasPending=pendingDirectorProposals().length>0;
     const groups=directorMeetingGroups();
-    if(!hasPending&&!(directorInboxCheckPending&&(groups.review.length||groups.deferred.length)))return;
+    if(!hasPending&&!tasksAwaitingReview().length&&!(directorInboxCheckPending&&(groups.review.length||groups.deferred.length)))return;
     if(document.hidden||document.querySelector(".overlay.show"))return;
     directorInboxSessionShown=true;directorInboxCheckPending=false;
     openDirectorInbox();
@@ -4692,7 +4909,7 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
       }
       return;
     }
-    const groups=directorMeetingGroups(),count=pendingDirectorProposals().length+groups.review.length+groups.deferred.length,badge=$("directorBellBadge");
+    const groups=directorMeetingGroups(),count=pendingDirectorProposals().length+groups.review.length+groups.deferred.length+tasksAwaitingReview().length,badge=$("directorBellBadge");
     badge.textContent=count>99?"99+":String(count);
     badge.classList.toggle("hidden",count===0);
     btn.classList.toggle("hasPending",count>0);
@@ -4714,9 +4931,15 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
     const host=$("directorInboxItems"),footer=$("directorInboxFooter");if(!host)return;
     host.replaceChildren();
     const proposals=pendingDirectorProposals(),groups=directorMeetingGroups();
-    const rows={proposals,review:groups.review,deferred:groups.deferred};
+    const deliverables=tasksAwaitingReview().map(t=>({
+      id:t.id,title:t.text||"Sin título",workspaceId:t.workspaceId,
+      workspaceName:state.workspaces.find(w=>w.id===t.workspaceId)?.name||"Oficina",
+      updatedAt:t.updatedAt,reviewStatus:t.reviewStatus
+    }));
+    const rows={proposals,deliverables,review:groups.review,deferred:groups.deferred};
     const items=rows[directorInboxTab]||proposals;
     $("directorCountProposals").textContent=String(proposals.length);
+    $("directorCountDeliverables").textContent=String(deliverables.length);
     $("directorCountReview").textContent=String(groups.review.length);
     $("directorCountDeferred").textContent=String(groups.deferred.length);
     document.querySelectorAll("[data-director-tab]").forEach(button=>{
@@ -4725,6 +4948,7 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
     });
     const introductions={
       proposals:"Eventos propuestos por el asistente que esperan aprobación.",
+      deliverables:"Trabajos terminados que esperan aprobación o correcciones.",
       review:"Reuniones cuyo horario terminó y todavía necesitan confirmar qué ocurrió.",
       deferred:"Reuniones aplazadas, con o sin nuevo horario. Conservan su historial."
     };
@@ -4733,7 +4957,7 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
       const empty=document.createElement("div");empty.className="directorInboxEmpty";
       empty.textContent=directorInboxTab==="proposals"&&directorProposalsFetching?"Consultando propuestas…":
         directorInboxTab==="proposals"&&directorProposalsError?"Sin conexión. No se pudieron verificar otras propuestas.":
-        directorInboxTab==="review"?"No hay reuniones pendientes de verificar.":
+        directorInboxTab==="review"?"No hay reuniones pendientes de verificar.":directorInboxTab==="deliverables"?"No hay trabajos pendientes de revisión.":
         directorInboxTab==="deferred"?"No hay reuniones diferidas.":"No tienes propuestas pendientes.";
       host.appendChild(empty);
     }
@@ -4743,7 +4967,7 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
       const main=document.createElement("span");main.className="directorInboxDetails";
       const title=document.createElement("strong");title.textContent=item.title||"Sin título";
       const detail=document.createElement("small");
-      let dateText=directorProposalDate(item);
+      let dateText=directorInboxTab==="deliverables"?"Solicita tu aprobación":directorProposalDate(item);
       if(directorInboxTab==="deferred"&&!item.dueDate){
         const former=[...(item.meetingHistory||[])].reverse().find(x=>x?.from?.dueDate);
         if(former)dateText="Antes: "+meetingScheduleDesc(former.from)+" · Nueva fecha pendiente";
@@ -4758,7 +4982,7 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
         main.appendChild(swipeHint);
       }
       if(directorInboxTab!=="proposals"){
-        const tag=document.createElement("span");tag.className="directorInboxItemStatus";tag.textContent=meetingStatusLabel(item.meetingStatus);
+        const tag=document.createElement("span");tag.className="directorInboxItemStatus";tag.textContent=directorInboxTab==="deliverables"?"Lista para revisión":meetingStatusLabel(item.meetingStatus);
         main.appendChild(tag);
       }
       if(item.message||item.locationText){const note=document.createElement("em");note.textContent=item.message||item.locationText;main.appendChild(note)}
@@ -4812,7 +5036,9 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
         wrapper.addEventListener("touchcancel",resetSwipe);
       }else host.appendChild(wrapper);
     }
-    footer.textContent=directorInboxTab==="proposals"?
+    footer.textContent=directorInboxTab==="deliverables"?
+      (items.length?items.length+" trabajos pendientes de aprobación.":"No hay trabajos pendientes de revisión."):
+      directorInboxTab==="proposals"?
       (items.length?items.length+" propuestas por agendar · Toca para aprobar, posponer o rechazar.":"Las propuestas desaparecen al resolverse."):
       (items.length?items.length+" reuniones necesitan seguimiento · Toca para gestionar su estado.":"Los asuntos resueltos salen de esta bandeja; el historial se conserva.");
   }
@@ -5766,7 +5992,7 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
     if(!t||!t.recurrence||t.recurrence==="none")return null;
     if(state.tasks.some(x=>x.recurrenceFrom===t.id))return null;
     const stamp=now();
-    const items=cloneTaskItems(t.items||[],true),blocks=cloneNoteBlocks(t.blocks||[],true);const nextDue=nextRecurrenceDate(t.dueDate||localDateISO(),t.recurrence),nextEnd=taskRangeEnd(t)>t.dueDate?addCalendarDays(nextDue,taskDaysBetween(t.dueDate,taskRangeEnd(t))):"";const next={id:makeId("t"),text:t.text,body:t.body||"",blocks,workspaceId:t.workspaceId||personalWorkspaceId(),createdBy:t.createdBy||currentUserId(),updatedBy:currentUserId()||t.updatedBy||"",approvalStatus:t.approvalStatus||"confirmed",requiresApproval:!!t.requiresApproval,assignedTo:t.assignedTo||"",proposalMessage:t.proposalMessage||"",locationText:t.locationText||"",meetingTracked:!!t.meetingTracked,meetingStatus:"scheduled",meetingNote:"",meetingHistory:[],category:t.category,tags:normalizeTags(t.tags),done:false,pinned:t.pinned,dueDate:nextDue,endDate:nextEnd,dueTime:t.dueTime||"",endTime:t.endTime||"",priority:t.priority||"normal",recurrence:t.recurrence,reminder:t.reminder||"none",reminders:taskReminderOffsets(t),recurrenceFrom:t.id,items,subtasks:legacySubtasksFromItems(items),createdAt:stamp,updatedAt:stamp,deletedAt:null,rev:1,syncState:"pending"};
+    const items=cloneTaskItems(t.items||[],true),blocks=cloneNoteBlocks(t.blocks||[],true);const nextDue=nextRecurrenceDate(t.dueDate||localDateISO(),t.recurrence),nextEnd=taskRangeEnd(t)>t.dueDate?addCalendarDays(nextDue,taskDaysBetween(t.dueDate,taskRangeEnd(t))):"";const next={id:makeId("t"),text:t.text,body:t.body||"",blocks,workspaceId:t.workspaceId||personalWorkspaceId(),createdBy:t.createdBy||currentUserId(),updatedBy:currentUserId()||t.updatedBy||"",approvalStatus:t.approvalStatus||"confirmed",requiresApproval:!!t.requiresApproval,assignedTo:t.assignedTo||"",proposalMessage:t.proposalMessage||"",reviewRequired:!!t.reviewRequired,reviewStatus:t.reviewRequired?"draft":"none",reviewComment:"",reviewRequestedBy:"",reviewHistory:[],locationText:t.locationText||"",meetingTracked:!!t.meetingTracked,meetingStatus:"scheduled",meetingNote:"",meetingHistory:[],category:t.category,tags:normalizeTags(t.tags),done:false,pinned:t.pinned,dueDate:nextDue,endDate:nextEnd,dueTime:t.dueTime||"",endTime:t.endTime||"",priority:t.priority||"normal",recurrence:t.recurrence,reminder:t.reminder||"none",reminders:taskReminderOffsets(t),recurrenceFrom:t.id,items,subtasks:legacySubtasksFromItems(items),createdAt:stamp,updatedAt:stamp,deletedAt:null,rev:1,syncState:"pending"};
     state.tasks.push(next);
     return next;
   }
@@ -6901,6 +7127,11 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
        !["owner","assistant"].includes(currentWorkspaceRole()))return false;
     if((t.approvalStatus||"confirmed")!=="proposed"||
        (t.meetingStatus||"scheduled")!=="scheduled")return false;
+    if(!validProposalDate(t.dueDate)||!validProposalTime(t.dueTime)){
+      if(currentWorkspaceRole()==="owner")showDirectorScheduleDialog({id:t.id,workspaceId:t.workspaceId,title:t.text||"Sin título"},t,"confirmed");
+      else showToast("Se necesita fecha y hora para confirmar");
+      return true;
+    }
     const before=meetingScheduleSnapshot(t);
     t.approvalStatus="confirmed";t.requiresApproval=false;
     t.meetingTracked=true;t.meetingStatus="scheduled";
@@ -7101,6 +7332,16 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
           return;
         }
         closeCardMeta();
+        const finalApproval=kind==="approval"&&["confirmed","scheduled"].includes(value);
+        const proposed=["proposed","changes_requested"].includes(approval);
+        const date=editor?$("taskDate").value:t.dueDate,time=editor?$("taskTime").value:t.dueTime;
+        if(finalApproval&&proposed&&(!validProposalDate(date)||!validProposalTime(time))){
+          if((editor?currentWorkspaceRole():state.workspaces.find(w=>w.id===t.workspaceId)?.role)==="owner"){
+            const original=editor?reviewTaskForEditor():t;
+            if(original)showDirectorScheduleDialog({id:original.id,workspaceId:original.workspaceId,title:original.text||"Sin título"},{dueDate:date,dueTime:time},value);
+          }else showToast("Faltan fecha u hora para confirmar");
+          return;
+        }
         if(editor){
           if(kind==="approval")setEditorTaskApproval(value);
           else{
@@ -9289,6 +9530,81 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
     return '<button type="button" class="taskMetaStatusAction" data-card-meta="status" aria-label="Cambiar estado: '+esc(label)+'">'+
       (activeMeetingState?meetingStatusChipHtml(visual):assistantStatusChipHtml(st))+'</button>';
   }
+
+  function reviewTaskForEditor(){
+    return editingTaskId?(state.tasks||[]).find(t=>t.id===editingTaskId&&t.workspaceId===editorTaskWorkspaceId&&!t.deletedAt):null;
+  }
+  function reviewStatusText(value){
+    return {none:"Sin revisión",draft:"En preparación",pending:"Lista para revisión",changes_requested:"Correcciones solicitadas",approved:"Aprobada"}[value]||"En preparación";
+  }
+  function tasksAwaitingReview(){
+    const ids=new Set(directorOwnedSpaces().map(w=>w.id));
+    return (state.tasks||[]).filter(t=>ids.has(t.workspaceId)&&!t.deletedAt&&t.reviewRequired&&t.reviewStatus==="pending")
+      .sort((a,b)=>Number(b.updatedAt||0)-Number(a.updatedAt||0));
+  }
+  function renderTaskReview(){
+    const panel=$("taskReviewCard");if(!panel)return;
+    const ws=state.workspaces.find(w=>w.id===editorTaskWorkspaceId);
+    const shared=ws?.kind==="assistant"&&assistantWorkspaceAuthorized(ws);
+    panel.classList.toggle("hidden",!shared);if(!shared)return;
+    const t=reviewTaskForEditor(),required=!!t?.reviewRequired;
+    const status=t?.reviewStatus||(required?"draft":"none");
+    const role=ws.role;
+    $("taskReviewRequired").checked=required;
+    $("taskReviewRequired").disabled=!!t&&status==="pending"&&role!=="owner";
+    $("taskReviewDetails").classList.toggle("hidden",!required);
+    $("taskReviewStatus").textContent=reviewStatusText(status);
+    $("taskSendReview").classList.toggle("hidden",!["draft","changes_requested"].includes(status));
+    $("taskApproveReview").classList.toggle("hidden",!(role==="owner"&&status==="pending"));
+    $("taskRequestReviewChanges").classList.toggle("hidden",!(role==="owner"&&status==="pending"));
+    const history=Array.isArray(t?.reviewHistory)?t.reviewHistory:[];
+    $("taskReviewHistory").replaceChildren();
+    history.slice(-10).reverse().forEach(entry=>{
+      const row=document.createElement("div");
+      const date=Number(entry.at)?new Date(entry.at).toLocaleString("es",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+      row.textContent=reviewStatusText(entry.status)+" · "+date+(entry.note?" · "+entry.note:"");
+      $("taskReviewHistory").append(row);
+    });
+  }
+  function mutateTaskReview(action){
+    if(!isSharedWorkspace()){showToast("Disponible en espacios compartidos");return}
+    if(!$("taskText").textContent.trim()){showToast("Escribe primero el título de la tarea");return}
+    persistOpenTask(false);
+    const t=reviewTaskForEditor();
+    if(!t){showToast("Guarda primero la tarea");return}
+    const role=state.workspaces.find(w=>w.id===t.workspaceId)?.role;
+    const prev=t.reviewStatus||"none";
+    const note=$("taskReviewComment").value.trim().slice(0,500);
+    if(action==="toggle"){
+      const enabled=$("taskReviewRequired").checked;
+      if(prev==="pending"&&role!=="owner"&&!enabled){showToast("La revisión está pendiente del director");renderTaskReview();return}
+      t.reviewRequired=enabled;
+      t.reviewStatus=enabled?"draft":"none";
+      t.reviewComment="";t.reviewHistory=Array.isArray(t.reviewHistory)?t.reviewHistory:[];
+      t.reviewRequestedBy="";
+    }else{
+      if(!t.reviewRequired)return;
+      const allowed=action==="pending"?["draft","changes_requested"].includes(prev):
+        role==="owner"&&prev==="pending"&&["approved","changes_requested"].includes(action);
+      if(!allowed)return;
+      if(action==="changes_requested"&&!note){showToast("Indica qué se debe corregir");return}
+      t.reviewStatus=action;t.reviewComment=note;
+      if(action==="pending")t.reviewRequestedBy=currentUserId();
+      t.reviewHistory=[...(Array.isArray(t.reviewHistory)?t.reviewHistory:[]).slice(-39),{at:now(),by:currentUserId(),status:action,note}];
+    }
+    touch(t);scheduleSave();scheduleAssistantSync(100);
+    $("taskReviewComment").value="";
+    renderTaskReview();renderDirectorBell();
+    if($("directorInboxOverlay")?.classList.contains("show"))renderDirectorInbox();
+    if(action!=="toggle")showToast(action==="pending"?"Enviada para revisión":action==="approved"?"Revisión aprobada":"Correcciones solicitadas");
+  }
+  function bindTaskReviewActions(){
+    $("taskReviewRequired").addEventListener("change",()=>mutateTaskReview("toggle"));
+    $("taskSendReview").addEventListener("click",()=>mutateTaskReview("pending"));
+    $("taskApproveReview").addEventListener("click",()=>mutateTaskReview("approved"));
+    $("taskRequestReviewChanges").addEventListener("click",()=>mutateTaskReview("changes_requested"));
+  }
+
   function syncAssistantTaskStrip(){
     const strip=$("assistantTaskStrip"),status=$("assistantTaskStatus"),actions=$("assistantTaskActions"),hint=$("assistantTaskHint");
     if(!strip||!status||!actions||!hint)return;
@@ -9307,6 +9623,16 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
   }
   function setEditorTaskApproval(status){
     if(!["proposed","scheduled","confirmed","rejected","changes_requested","cancelled"].includes(status))return;
+    if(["scheduled","confirmed"].includes(status)&&["proposed","changes_requested"].includes(editorTaskApprovalStatus)&&
+      (!validProposalDate($("taskDate").value)||!validProposalTime($("taskTime").value))){
+      const current=reviewTaskForEditor();
+      if(current){
+        showDirectorScheduleDialog({
+          id:current.id,workspaceId:current.workspaceId,title:current.text||"Sin título"
+        },{dueDate:$("taskDate").value,dueTime:$("taskTime").value},status);
+      }else showToast("Completa la fecha y la hora antes de confirmar");
+      return;
+    }
     editorTaskApprovalStatus=status;editorTaskRequiresApproval=["proposed","changes_requested"].includes(status);
     if(status==="proposed"||status==="changes_requested"){
       editorMeetingTracked=true;editorMeetingStatus="scheduled";editorMeetingStatusChanged=true;
@@ -9369,7 +9695,7 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
       }
     }else{
       const stamp=now(),id=makeId("t");
-      target={id,text:snap.text,textHtml:snap.textHtml,body:snap.body,blocks:snap.blocks,locationText:snap.locationText,workspaceId:snap.workspaceId,createdBy:snap.createdBy,updatedBy:currentUserId(),approvalStatus:snap.approvalStatus,requiresApproval:snap.requiresApproval,assignedTo:snap.assignedTo,proposalMessage:snap.proposalMessage,meetingTracked:snap.meetingTracked,meetingStatus:snap.meetingStatus,meetingNote:snap.meetingNote,meetingHistory:[],category:snap.category,tags:snap.tags,done:snap.done,completedDates:snap.completedDates,pinned:snap.pinned,dueDate:snap.dueDate,endDate:snap.endDate,dueTime:snap.dueTime,endTime:snap.endTime,priority:snap.priority,recurrence:snap.recurrence,reminder:snap.reminder,reminders:snap.reminders,recurrenceFrom:"",items:snap.items,subtasks:snap.subtasks,createdAt:stamp,updatedAt:stamp,deletedAt:null,rev:1,syncState:"pending"};
+      target={id,text:snap.text,textHtml:snap.textHtml,body:snap.body,blocks:snap.blocks,locationText:snap.locationText,workspaceId:snap.workspaceId,createdBy:snap.createdBy,updatedBy:currentUserId(),approvalStatus:snap.approvalStatus,requiresApproval:snap.requiresApproval,assignedTo:snap.assignedTo,proposalMessage:snap.proposalMessage,reviewRequired:false,reviewStatus:"none",reviewComment:"",reviewRequestedBy:"",reviewHistory:[],meetingTracked:snap.meetingTracked,meetingStatus:snap.meetingStatus,meetingNote:snap.meetingNote,meetingHistory:[],category:snap.category,tags:snap.tags,done:snap.done,completedDates:snap.completedDates,pinned:snap.pinned,dueDate:snap.dueDate,endDate:snap.endDate,dueTime:snap.dueTime,endTime:snap.endTime,priority:snap.priority,recurrence:snap.recurrence,reminder:snap.reminder,reminders:snap.reminders,recurrenceFrom:"",items:snap.items,subtasks:snap.subtasks,createdAt:stamp,updatedAt:stamp,deletedAt:null,rev:1,syncState:"pending"};
       state.tasks.push(target);editingTaskId=id;changed=true;$("deleteTaskLabel").textContent="Borrar";
       if(target.done)createNextOccurrence(target);
     }
@@ -9452,7 +9778,7 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
     $("editorTitle").textContent=t?"Editar tarea":"Nueva tarea";$("taskForm").classList.remove("hidden");$("noteForm").classList.add("hidden");
     $("taskText").innerHTML=t?sanitizeInlineHtml(t.textHtml||plainToInlineHtml(t.text)):"";$("taskLocation").value=t?.locationText||"";setCategoryPicker("taskCategory",t?t.category:(activeCategory!=="all"?activeCategory:"inbox"));$("taskTags").value=t?normalizeTags(t.tags).join(", "):(activeTag||"");const newEventDefaults=!t&&isSharedWorkspace()?defaultNewEventTimes():null;$("taskDate").value=t?t.dueDate:(newEventDefaults?.date||"");$("taskEndDate").value=t?t.endDate||"":(newEventDefaults?.endDate||"");$("taskTime").value=t?t.dueTime:(newEventDefaults?.start||"");$("taskEndTime").value=t?t.endTime||"":(newEventDefaults?.end||"");$("taskPriority").value=t?t.priority:"normal";$("taskRecurrence").value=t?t.recurrence||"none":"none";const legacyReminder=editorTaskReminders.length?reminderMinutesToLegacy(editorTaskReminders[0]):"at";$("taskReminder").value=[...$("taskReminder").options].some(o=>o.value===legacyReminder)?legacyReminder:"at";
     editorTaskBlocks=t?cloneNoteBlocks(t.blocks||normalizeNoteBlocks([],t.body)):[{id:makeId("b"),type:"paragraph",html:"",checked:false,children:[]}];renderTaskBlocks();$("taskBody").value=t?t.body||"":"";
-    taskCopyMode=false;taskCopySelection.clear();taskCompletedItemsExpanded=false;taskSubtasksExpanded=false;deferredDateAwaitingTime=false;taskActiveTool="";taskInlineOpenPanel="";taskInlineTimeTarget="start";taskInlineDateTarget="start";$("taskInlineDatePanel").classList.add("hidden");$("taskInlineTimePanel").classList.add("hidden");finishInlineWheelEdit(false);editorSubtasks=cloneTaskItems(t?.items||[],false);renderEditorSubtasks();syncTaskTimeButton();$("deleteTaskLabel").textContent=t?"Borrar":"Descartar borrador";updateTaskEditedHint(t);syncTaskEditorMeta();syncAssistantTaskStrip();renderMeetingFollowup();taskInlineMonth=t?.dueDate?dateFromISO(t.dueDate):new Date();syncTaskInlineForm();$("taskCompletedAtEndToggle").checked=completedSubtasksAtEnd();
+    taskCopyMode=false;taskCopySelection.clear();taskCompletedItemsExpanded=false;taskSubtasksExpanded=false;deferredDateAwaitingTime=false;taskActiveTool="";taskInlineOpenPanel="";taskInlineTimeTarget="start";taskInlineDateTarget="start";$("taskInlineDatePanel").classList.add("hidden");$("taskInlineTimePanel").classList.add("hidden");finishInlineWheelEdit(false);editorSubtasks=cloneTaskItems(t?.items||[],false);renderEditorSubtasks();syncTaskTimeButton();$("deleteTaskLabel").textContent=t?"Borrar":"Descartar borrador";updateTaskEditedHint(t);syncTaskEditorMeta();syncAssistantTaskStrip();renderMeetingFollowup();renderTaskReview();$("taskReviewComment").value="";taskInlineMonth=t?.dueDate?dateFromISO(t.dueDate):new Date();syncTaskInlineForm();$("taskCompletedAtEndToggle").checked=completedSubtasksAtEnd();
     resetTaskHistory();openOverlay("editorOverlay");
     // With a title the editor opens for reading; an empty title is ready for typing.
     const shouldFocusTask=options.autoFocus===true||(!$("taskText").textContent.trim()&&options.autoFocus!==false);
@@ -9503,6 +9829,7 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
     taskCopyMode=false;taskCopySelection.clear();editingTaskId=null;editingNoteId=null;editorDaysExpanded=false;editorPinned=false;editorTaskDone=false;editorCompletedDates=[];editorTaskDay="";editorTaskWorkspaceId="";editorTaskCreatedBy="";editorTaskApprovalStatus="confirmed";editorTaskRequiresApproval=false;editorTaskAssignedTo="";editorTaskProposalMessage="";editorSubtasks=[];editorTaskBlocks=[];editorNoteBlocks=[];activeRichBlockId=null;activeRichScope=null;savedRichRange=null;savedRichScope=null;syncEditorPin();syncTaskHistoryButtons();setNativeSearchKeyboardMode(true);
     returnToCalendarFromEditor();
     if(directorProposalReturn)returnFromDirectorProposal();
+    if(assistantReferenceReturn)returnFromAssistantReference();
   }
 
   function syncQuickMode(){
@@ -10881,6 +11208,7 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
     input.scrollIntoView({block:"center",behavior:"smooth"});
     setTimeout(()=>input.focus(),80);
   });
+  bindTaskReviewActions();initDirectorScheduleDialog();
   $("taskDuplicateBtn").addEventListener("click",()=>{
     const snap=taskSnapshot();
     if(!snap.text){showToast("Escribe un título para crear la copia");return}
@@ -10888,7 +11216,7 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
     const fields=newItemWorkspaceFields("task");
     const copy={
       id:makeId("t"),text:snap.text,textHtml:snap.textHtml,body:snap.body,blocks,locationText:snap.locationText,
-      ...fields,meetingTracked:!!snap.meetingTracked,meetingStatus:"scheduled",meetingNote:"",meetingHistory:[],
+      ...fields,reviewRequired:false,reviewStatus:"none",reviewComment:"",reviewRequestedBy:"",reviewHistory:[],meetingTracked:!!snap.meetingTracked,meetingStatus:"scheduled",meetingNote:"",meetingHistory:[],
       category:snap.category,tags:snap.tags.slice(),done:false,pinned:false,dueDate:snap.dueDate,endDate:snap.endDate,
       dueTime:snap.dueTime,endTime:snap.endTime,priority:snap.priority,recurrence:snap.recurrence,
       reminder:snap.reminder,reminders:snap.reminders.slice(),recurrenceFrom:"",items,subtasks:legacySubtasksFromItems(items),
@@ -11060,6 +11388,7 @@ html[data-theme="dark"] .overdueAttentionActions .overdueAttentionReview{border-
     syncVisualViewport();
   });
   $("assistantNoticeText").addEventListener("input",updateAssistantNoticeCount);
+  bindAssistantMentions();
   $("assistantNoticeSend").addEventListener("click",sendAssistantNotice);
 
   $("assistantActivityRefresh").addEventListener("click",()=>assistantLoadActivity(false));
