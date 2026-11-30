@@ -2814,7 +2814,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
           </div>
         </div>
 
-        <div class="taskKindRow"><button id="taskKindEvent" class="taskKindChoice active" type="button">Evento</button><button id="taskKindTask" class="taskKindChoice" type="button">Tarea</button></div><div id="taskWorkStatusRow" class="taskWorkStatusRow hidden"><span>Estado</span><button id="taskWorkStatusBtn" type="button">Pendiente</button></div><div id="assistantTaskStrip" class="assistantTaskStrip hidden">
+        <div class="taskKindRow"><button id="taskKindEvent" class="taskKindChoice active" type="button">Evento</button><button id="taskKindTask" class="taskKindChoice" type="button">Tarea</button></div><div id="taskWorkStatusRow" class="taskWorkStatusRow hidden"><span>Estado</span><button id="taskWorkStatusBtn" type="button">Pendiente</button></div><div id="taskLinkedRow" class="taskWorkStatusRow hidden"><span id="taskLinkedLabel">Evento vinculado</span><button id="taskLinkedOpenBtn" type="button">Abrir</button></div><div id="assistantTaskStrip" class="assistantTaskStrip hidden">
           <button id="assistantTaskStatus" class="assistantTaskStatus" type="button" aria-label="Estado de aprobación" aria-pressed="false"></button>
           <span id="assistantTaskHint" class="assistantSectionHint" style="margin:0"></span>
           <div id="assistantTaskActions" class="assistantTaskActions"></div>
@@ -2996,7 +2996,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
         <button id="taskFinishAllBtn" class="noteActionRow noteActionDanger hidden" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"></rect><path d="M7 12l3 3 6-7M7 2v4M17 2v4"></path></svg><span>Finalizar todo el evento</span>
         </button>
-        <button id="taskDuplicateBtn" class="noteActionRow" type="button">
+        <button id="taskCreateLinkedEventBtn" class="noteActionRow hidden" type="button"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M12 13v5M9.5 15.5h5"/></svg><span>Crear evento vinculado</span></button><button id="taskDuplicateBtn" class="noteActionRow" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span>Crear una copia</span>
         </button>
         <button id="taskMoreTagsBtn" class="noteActionRow" type="button">
@@ -3711,7 +3711,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
 
   let state=null;
   let mode="tasks",taskFilter="pending",taskTodayOnly=false,taskSelectedFilter="pending",taskPinnedFilters=new Set(),taskGroupedByTime=false,taskSortMode="soon",noteFilter="all",activeCategory="all",activeTag="",activeWorkspaceId="",trash=false,query="";
-  let editorTaskKind="event",editorWorkStatus="pending",editorMeetingTracked=false,editorMeetingStatus="scheduled",editorMeetingHistory=[],editorMeetingStatusChanged=false,editorMeetingMenuOpen=false,calendarRescheduleEditor=false;
+  let editorTaskKind="event",editorWorkStatus="pending",editorLinkedTaskId="",editorLinkedEventId="",editorMeetingTracked=false,editorMeetingStatus="scheduled",editorMeetingHistory=[],editorMeetingStatusChanged=false,editorMeetingMenuOpen=false,calendarRescheduleEditor=false;
   let editorDaysExpanded=false,expandedTaskDaysId=null;
   let editingTaskId=null,editingNoteId=null,editingCategoryId=null,editorPinned=false,editorTaskDone=false,editorCompletedDates=[],editorTaskDay="",editorTaskWorkspaceId="",editorTaskCreatedBy="",editorTaskApprovalStatus="confirmed",editorTaskRequiresApproval=false,editorTaskAssignedTo="",editorTaskProposalMessage="",editorSubtasks=[],editorTaskBlocks=[],editorNoteBlocks=[],activeRichBlockId=null,activeRichScope=null,timeDraftHour=0,timeDraftMinute=0,timeDraftReminder="none",timeWheelMute=false,quickMode="tasks",quickDueDate="",quickDueTime="",quickReminderOffsets=[0,10],quickReminderPanelOpen=false,quickExplicitDate=false,quickExplicitTime=false,quickDetected={found:false,date:"",time:"",clean:""},saveTimer=null,saving=false,toastTimer=null,uiTheme="light",calendarView="month",calendarDate=localDateISO(),calendarMoveTaskId=null,hierarchyDrag=null,calendarCardDrag=null,taskUndoStack=[],taskRedoStack=[],taskHistoryTimer=null,taskHistoryApplying=false,noteUndoStack=[],noteRedoStack=[],noteHistoryTimer=null,noteHistoryApplying=false,taskCopyMode=false,taskCopySelection=new Set(),taskCompletedItemsExpanded=false,hierarchyScope=null,hierarchyPath="",savedRichRange=null,savedRichScope=null,taskInlineMonth=new Date(),taskInlineDetailedOpen=false,taskInlineDetailDraft=new Date(),taskInlineOpenPanel="",taskInlineDateTarget="start",taskSubtasksExpanded=false,taskInlineTimeTarget="start",taskInlineWheelMute=false,editorTaskReminders=[],taskReminderPanelOpen=false,customReminderAmount=5,customReminderUnit=1,customReminderWheelMute=false;
   let suppressClickUntil=0,wakeRefreshTimer=null,assistantSyncTimer=null,assistantSyncing=false,assistantSyncQueued=false,assistantApplyingRemote=false,assistantSyncRetryAttempt=0,assistantSyncFailed=false,assistantDeliveryWarningShown=false;
@@ -4006,7 +4006,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
   }
 
   // Completion of multi-day events is stored per calendar date.
-  function taskMultiDay(t){return !!t?.dueDate&&!!t?.endDate&&t.endDate>t.dueDate}
+  function taskMultiDay(t){return t?.itemKind!=="task"&&!!t?.dueDate&&!!t?.endDate&&t.endDate>t.dueDate}
   function taskDays(t){
     if(!t?.dueDate)return [];
     const days=[],end=taskMultiDay(t)?t.endDate:t.dueDate;
@@ -4081,7 +4081,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     });
     o.workspaces=workspaces;
     o.assistant={serverUrl:String(assistantRaw.serverUrl||""),userId:String(assistantRaw.userId||""),displayName:String(assistantRaw.displayName||""),cursor:Number(assistantRaw.cursor)||0,personalWorkspaceId:personalId,lastSyncAt:assistantRaw.lastSyncAt||null,pushRegisteredAt:assistantRaw.pushRegisteredAt||null,hiddenWorkspaceIds:Array.isArray(assistantRaw.hiddenWorkspaceIds)?assistantRaw.hiddenWorkspaceIds.filter(x=>typeof x==="string").slice(0,100):[],firebase:assistantRaw.firebase&&typeof assistantRaw.firebase==="object"?assistantRaw.firebase:{}};
-    o.tasks=(Array.isArray(o.tasks)?o.tasks:[]).filter(Boolean).map(t=>{const items=normalizeTaskItems(t.items,t.subtasks);syncTaskTreeDone(items);const blocks=normalizeNoteBlocks(t.blocks,t.body);const body=noteBlocksText(blocks)||String(t.body||"");const text=String(t.text??t.title??"");return {id:String(t.id||makeId("t")),itemKind:itemKind(t),workStatus:workStatus(t),text,textHtml:sanitizeInlineHtml(t.textHtml||plainToInlineHtml(text)),body,blocks,workspaceId:String(t.workspaceId||personalId),createdBy:String(t.createdBy||""),updatedBy:String(t.updatedBy||""),approvalStatus:["proposed","scheduled","confirmed","rejected","changes_requested","cancelled"].includes(t.approvalStatus)?t.approvalStatus:"confirmed",requiresApproval:!!t.requiresApproval,assignedTo:String(t.assignedTo||""),proposalMessage:String(t.proposalMessage||""),reviewRequired:!!t.reviewRequired,
+    o.tasks=(Array.isArray(o.tasks)?o.tasks:[]).filter(Boolean).map(t=>{const items=normalizeTaskItems(t.items,t.subtasks);syncTaskTreeDone(items);const blocks=normalizeNoteBlocks(t.blocks,t.body);const body=noteBlocksText(blocks)||String(t.body||"");const text=String(t.text??t.title??"");return {id:String(t.id||makeId("t")),itemKind:itemKind(t),workStatus:workStatus(t),linkedTaskId:String(t.linkedTaskId||""),linkedEventId:String(t.linkedEventId||""),text,textHtml:sanitizeInlineHtml(t.textHtml||plainToInlineHtml(text)),body,blocks,workspaceId:String(t.workspaceId||personalId),createdBy:String(t.createdBy||""),updatedBy:String(t.updatedBy||""),approvalStatus:["proposed","scheduled","confirmed","rejected","changes_requested","cancelled"].includes(t.approvalStatus)?t.approvalStatus:"confirmed",requiresApproval:!!t.requiresApproval,assignedTo:String(t.assignedTo||""),proposalMessage:String(t.proposalMessage||""),reviewRequired:!!t.reviewRequired,
        reviewStatus:!!t.reviewRequired&&["draft","pending","changes_requested","approved"].includes(t.reviewStatus)?t.reviewStatus:(t.reviewRequired?"draft":"none"),
        reviewComment:String(t.reviewComment||"").slice(0,500),reviewRequestedBy:String(t.reviewRequestedBy||"").slice(0,100),
        reviewHistory:(Array.isArray(t.reviewHistory)?t.reviewHistory:[]).filter(e=>e&&typeof e==="object").slice(-40).map(e=>({at:Number(e.at)||0,by:String(e.by||"").slice(0,100),status:String(e.status||"draft"),note:String(e.note||"").slice(0,500)})),
