@@ -5,7 +5,7 @@
 - **Solicitud:** eliminar las franjas laterales del panel «Mensajes al jefe» / «Mensajes al asistente» en ambos temas.
 - **Cambio:** se elimina el padding lateral de #assistantNoticeOverlay y el límite de ancho de 520 px; .assistantNoticeSheet ocupa el 100 % del ancho disponible, sin margin lateral y con esquinas superiores redondeadas. Se conservan 14 px de padding interior y el comportamiento del teclado e historial.
 - **Alcance:** solo CSS Android en nottas.html; sin cambios en mensajería, estado, FCM, sincronización, backend o web. Versión 0.27.131, versionCode 212.
-- **Validación:** inspección de selectores y reglas CSS; pendientes compilación/firma/Release por GitHub Actions y prueba visual física (director/asistente, claro/oscuro, IME abierto/cerrado).
+- **Validación:** inspección de selectores y reglas CSS. **Publicación confirmada:** GitHub Actions `46452678058` completó correctamente compilación, firma privada verificada y publicación. Release `v0.27.131` contiene `Nottas-v0.27.131.apk` (3.172.612 bytes), SHA-256 `8a734365d0eaf32ccb154a82a2151d5f5d2fb44e4598ab8377118b33a4fba4a1`, commit `f61912fb93a09657ee7353d033e7536616f62b55`. Disponible para Obtainium; prueba visual en dispositivo pendiente.
 
 
 ## Android 0.27.130 — Unificar el fondo del panel de mensajes en tema oscuro (30/11/2026)
