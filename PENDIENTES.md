@@ -1,5 +1,15 @@
 # Pendientes de Nottas
 
+## QA visual: estados y responsable de Tarea — 0.27.133 (30/11/2026)
+
+- [x] Reutilizar patrón de opciones Evento (iconos, tintes, SVG de selección) en Estado de Tarea.
+- [x] Sustituir menú incrustado de Responsable por hoja inferior Nottas.
+- [x] Corregir «Herramientas del evento» y «Estado del evento» en Tarea.
+- [x] Usar tokens Design System 1.3, contraste de tema claro/oscuro y sin sombras HTML clásicas.
+- [ ] Confirmar GitHub Actions, APK firmada en Release para Obtainium.
+- [ ] Comprobación visual real en Android: tema oscuro y claro, titular/usuario, estados y asignaciones, cambios sin modificar recordatorios.
+
+
 ## Validación de Evento / Tarea · 0.27.132 (30/11/2026)
 
 - [x] Modalidad y estados diferenciados Android y servidor, fechas opcionales para tareas.
