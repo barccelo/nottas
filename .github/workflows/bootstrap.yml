@@ -49,6 +49,12 @@ jobs:
           yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
 
+      - name: Validate embedded app JavaScript
+        shell: bash
+        run: |
+          node -e 'const fs=require("fs");const h=fs.readFileSync("app/src/main/assets/nottas.html","utf8");let i=0;for(const m of h.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)){if(m[1].trim())fs.writeFileSync("/tmp/nottas-inline-"+i+++".js",m[1]);}if(!i)throw new Error("Missing inline script")'
+          for path in /tmp/nottas-inline-*.js; do node --check "$path"; done
+
       - name: Build unsigned release APK
         run: gradle :app:assembleRelease --stacktrace
 
