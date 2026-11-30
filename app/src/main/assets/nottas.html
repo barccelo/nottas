@@ -2262,6 +2262,163 @@ html[data-theme="dark"] .directorScheduleSheet{background:#1c1c1e;color:#f5f5f7}
 .assistantMentionLink{display:inline;color:#1677ff;font:inherit;font-weight:650;line-height:inherit;border:0;background:transparent;padding:0;cursor:pointer;text-align:left;overflow-wrap:anywhere}
 html[data-theme="dark"] .assistantMentionResults{background:#29292d;border-color:#444448}
 html[data-theme="dark"] .assistantMentionLink{color:#80bbff}
+
+/* Mensajes colaborativos: hoja compacta y segura para pantallas/teclados móviles.
+   La vista plegada se ajusta al contenido; al expandir, solo desplaza el historial.
+   Estas reglas son visuales: no alteran envío, permisos, menciones ni sincronización. */
+#assistantNoticeOverlay.assistantNoticeOverlay{
+  padding:0 12px calc(10px + env(safe-area-inset-bottom));
+  align-items:flex-end;
+  overflow:hidden;
+}
+#assistantNoticeOverlay .assistantNoticeSheet,
+#assistantNoticeOverlay .assistantNoticeSheet.sheetExpanded{
+  box-sizing:border-box;
+  width:min(520px,100%);
+  max-width:520px;
+  min-width:0;
+  min-height:0;
+  height:auto;
+  max-height:calc(var(--vv-height,100dvh) - 16px - env(safe-area-inset-bottom));
+  margin:0 auto;
+  padding:10px 14px 14px;
+  border-radius:20px;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  box-shadow:none;
+  transition:none;
+}
+#assistantNoticeOverlay .assistantNoticeSheet.historyCollapsed,
+#assistantNoticeOverlay .assistantNoticeSheet.historyCollapsed.sheetExpanded{
+  height:auto;
+}
+#assistantNoticeOverlay .assistantNoticeSheet.historyCollapsed .assistantNoticeScroll{
+  display:none;
+}
+#assistantNoticeOverlay .assistantNoticeSheet:not(.historyCollapsed){
+  height:min(660px,calc(var(--vv-height,100dvh) - 16px - env(safe-area-inset-bottom)));
+}
+#assistantNoticeOverlay .assistantNoticeSheet .sheetHandle{
+  flex:0 0 auto;
+  height:19px;
+  margin:-5px auto 4px;
+}
+#assistantNoticeOverlay .assistantNoticeSheet .sheetHandle::after{top:7px}
+#assistantNoticeOverlay .assistantNoticeSheet .sheetHeader{
+  flex:0 0 auto;
+  min-width:0;
+  min-height:42px;
+  margin-bottom:8px;
+  gap:6px;
+}
+#assistantNoticeOverlay .assistantNoticeSheet .sheetHeader h2{
+  flex:1 1 auto;
+  min-width:0;
+  font-size:clamp(17px,4.6vw,21px);
+}
+#assistantNoticeOverlay .assistantNoticeHistoryToggle{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  gap:5px;
+}
+#assistantNoticeOverlay #assistantNoticeTitle{
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+#assistantNoticeOverlay .assistantNoticeHistoryAction{flex:0 0 auto}
+#assistantNoticeOverlay .sheetHeader .closeBtn{
+  flex:0 0 36px;
+  width:36px;
+  height:36px;
+  margin:0 0 0 2px;
+}
+#assistantNoticeOverlay .assistantNoticeScroll{
+  flex:1 1 auto;
+  min-height:0;
+  padding:2px 0 8px;
+}
+#assistantNoticeOverlay .assistantNoticePresetsBlock{
+  flex:0 1 auto;
+  min-height:0;
+  max-height:min(38vh,290px);
+  width:100%;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:8px 0 10px;
+}
+#assistantNoticeOverlay .assistantNoticePresetsLabel{margin:5px 2px 9px}
+#assistantNoticeOverlay .assistantNoticePresets{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:7px;
+  width:100%;
+  min-width:0;
+}
+#assistantNoticeOverlay .assistantNoticePreset{
+  min-width:0;
+  width:100%;
+  min-height:43px;
+  padding:9px 10px;
+  overflow-wrap:anywhere;
+  border-radius:12px;
+}
+#assistantNoticeOverlay .assistantNoticeComposer{
+  flex:0 0 auto;
+  width:100%;
+  min-width:0;
+  padding:10px 0 0;
+  gap:7px;
+}
+#assistantNoticeOverlay .assistantNoticeInput{
+  width:100%;
+  min-width:0;
+  min-height:58px;
+  max-height:86px;
+  padding:10px 12px;
+}
+#assistantNoticeOverlay .assistantNoticeFooter{
+  flex:0 0 auto;
+  width:100%;
+  min-width:0;
+  min-height:44px;
+  padding-bottom:0;
+  gap:10px;
+}
+#assistantNoticeOverlay .assistantNoticeFooter .btn{
+  flex:0 0 auto;
+  min-height:42px;
+  min-width:100px;
+}
+body.imeVisible #assistantNoticeOverlay{
+  padding-bottom:6px;
+}
+body.imeVisible #assistantNoticeOverlay .assistantNoticeSheet{
+  padding-bottom:8px;
+}
+body.imeVisible #assistantNoticeOverlay .assistantNoticePresetsBlock{
+  max-height:min(132px,30vh);
+  padding:5px 0 7px;
+}
+body.imeVisible #assistantNoticeOverlay .assistantNoticeComposer{
+  padding-top:7px;
+  gap:4px;
+}
+body.imeVisible #assistantNoticeOverlay .assistantNoticeInput{
+  min-height:43px;
+  max-height:70px;
+}
+@media(max-height:620px){
+  #assistantNoticeOverlay .assistantNoticePresetsBlock{
+    max-height:150px;
+  }
+  #assistantNoticeOverlay .assistantNoticeSheet .sheetHandle{height:14px}
+  #assistantNoticeOverlay .assistantNoticeSheet .sheetHeader{margin-bottom:3px}
+}
 </style>
 <link rel="stylesheet" href="design-system.css">
 <link rel="stylesheet" href="nottas-updates.css">

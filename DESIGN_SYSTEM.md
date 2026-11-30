@@ -1,5 +1,14 @@
 # Nottas Design System — 1.3 (integración transversal)
 
+## Compositor de mensajes · 30/11/2026
+
+- Hoja compacta con 12 px de separación lateral y radio completo, alineada con los formularios flotantes de Nottas.
+- El historial plegado no reserva espacio vacío; desplegado usa desplazamiento interno sin desplazar el compositor fuera de la pantalla.
+- El área «Mensajes rápidos» puede desplazarse independientemente en pantallas estrechas o con teclado, mientras que los controles de texto, contador y Enviar permanecen accesibles.
+- Diseño común para «Mensajes al jefe» y «Mensajes al asistente»; colores, tipografía y controles existentes, sin sombras HTML clásicas.
+- No altera los protocolos de mensajería, las menciones, el estado compartido ni la sincronización.
+
+
 ## Visor Google Docs · 30/11/2026
 
 - Vista de documento a pantalla completa con controles planos integrados: Cerrar, Actualizar y Abrir en Google Docs. Sin iframe de login Google ni editor HTML duplicado.
