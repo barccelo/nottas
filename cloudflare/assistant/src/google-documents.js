@@ -53,12 +53,19 @@ async function getToken(userId,env){
   if(!data.access_token)throw Error("docs_google_access_denied");
   return data.access_token;
 }
+// Workers using the current compatibility date support "manual", not "error".
+ // Never follow a redirect with the bearer token: reject any 3xx explicitly.
+export async function fetchGoogleDocsNoRedirect(url,options={}){
+  const response=await fetch(url,{...options,redirect:"manual"});
+  if(response.status>=300&&response.status<400)throw Error("docs_unexpected_redirect");
+  return response;
+}
 async function docsGet(id,token,withComments=true){
   const url=new URL("https://docs.googleapis.com/v1/documents/"+encodeURIComponent(id));
   url.searchParams.set("includeTabsContent","true");
   url.searchParams.set("suggestionsViewMode","SUGGESTIONS_INLINE");
   if(withComments)url.searchParams.set("commentsViewMode","COMMENTS_VIEW_MODE_INCLUDED");
-  const response=await fetch(url.toString(),{headers:{authorization:"Bearer "+token},redirect:"error"});
+  const response=await fetchGoogleDocsNoRedirect(url.toString(),{headers:{authorization:"Bearer "+token}});
   if(response.status===403&&withComments){
     const bare=await docsGet(id,token,false);
     return {...bare,comments:[],commentsAccessible:false};
@@ -87,9 +94,9 @@ function contentRange(value){
   return range;
 }
 async function docsUpdate(id,token,body){
-  const response=await fetch("https://docs.googleapis.com/v1/documents/"+encodeURIComponent(id)+":batchUpdate",{
+  const response=await fetchGoogleDocsNoRedirect("https://docs.googleapis.com/v1/documents/"+encodeURIComponent(id)+":batchUpdate",{
     method:"POST",headers:{authorization:"Bearer "+token,"content-type":"application/json"},
-    body:JSON.stringify(body),redirect:"error"
+    body:JSON.stringify(body)
   });
   if(!response.ok){
     if(response.status===401)throw Error("docs_google_reauthorization_required");
@@ -104,9 +111,10 @@ function errorResponse(e){
   const statuses={docs_not_connected:409,docs_google_reauthorization_required:401,docs_access_denied:403,
     docs_comment_forbidden:403,docs_invalid_selection:400,docs_invalid_tab:400,docs_document_changed:409,
     docs_document_too_large:413,docs_rate_limited:429,docs_comment_failed:502,docs_service_unavailable:502,
-    docs_oauth_unconfigured:503};
+    docs_oauth_unconfigured:503,docs_unexpected_redirect:502};
   console.error("Nottas Docs",msg);
-  return reply({error:msg},statuses[msg]||502);
+  // Avoid sending implementation/runtime exceptions to clients.
+  return reply({error:Object.hasOwn(statuses,msg)?msg:"docs_service_unavailable"},statuses[msg]||502);
 }
 function landing(message,ok=false){
   const safe=String(message).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
