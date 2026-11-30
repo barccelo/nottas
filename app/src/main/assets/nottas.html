@@ -5913,7 +5913,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
       button.addEventListener("pointerdown",e=>{
         if(document.activeElement===$("quickTaskText")||document.activeElement===$("quickNoteText"))e.preventDefault();
       });
-      button.addEventListener("click",()=>{quickExplicitCategory=true;setCategoryPicker("quickCategory",c.id)});
+      button.addEventListener("click",()=>chooseCategoryManually("quickCategory",c.id));
       rail.appendChild(button);
     }
     rail.scrollLeft=left;
@@ -5923,14 +5923,59 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     return String(text||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
       .toLocaleLowerCase("es").replace(/[^a-z0-9:]+/g," ").replace(/\s+/g," ").trim();
   }
-  function quickRecognizeCategory(){
-    if(quickExplicitCategory||quickMode!=="tasks")return;
-    const title=" "+quickNormalizedCategoryText(quickPlainText())+" ";
+  function findSmartCategoryForTitle(text){
+    const normalized=quickNormalizedCategoryText(text);
+    if(!normalized)return null;
+    // Word boundaries prevent false matches (e.g. «cartagena» or «informática»).
+    const words=" "+normalized+" ";
+    const docs=/\b(?:carta|cartas|documento|documentos|oficio|oficios|solicitud|solicitudes|informe|informes)\b/.test(normalized);
+    if(docs){
+      const documentCategory=activeCategories().find(c=>c.id!=="inbox"&&
+        quickNormalizedCategoryText(c.name)==="documentos");
+      if(documentCategory)return documentCategory;
+    }
     const matches=activeCategories().filter(c=>c.id!=="inbox"&&
       (currentWorkspace()?.kind==="assistant"||categoryScope(c)!=="event")&&
-      title.includes(" "+quickNormalizedCategoryText(c.name)+" "));
+      words.includes(" "+quickNormalizedCategoryText(c.name)+" "));
     matches.sort((a,b)=>quickNormalizedCategoryText(b.name).length-quickNormalizedCategoryText(a.name).length);
-    const next=matches[0]?.id||"inbox";
+    return matches[0]||null;
+  }
+  let editorManualCategory=false,editorAutoCategoryId="";
+  function editorDetectTitleCategory(){
+    if($("taskForm")?.classList.contains("hidden")||editorManualCategory)return;
+    const picker=$("taskCategory"),current=getCategoryPickerValue("taskCategory");
+    if(current!=="inbox"&&current!==editorAutoCategoryId)return;
+    const next=findSmartCategoryForTitle($("taskText")?.textContent||"");
+    const id=next?.id||"inbox";
+    if(id===current)return;
+    setCategoryPicker("taskCategory",id);
+    editorAutoCategoryId=id==="inbox"?"":id;
+    syncTaskEditorMeta();
+    if(editingTaskId)persistOpenTask(false);
+  }
+  function applyCategoryTitleIfBlank(pickerId,categoryId){
+    const category=activeCategories().find(c=>c.id===categoryId&&c.id!=="inbox");
+    if(!category)return;
+    let title=null;
+    if(pickerId==="taskCategory"&&!$("taskForm").classList.contains("hidden"))title=$("taskText");
+    if(pickerId==="noteCategory"&&!$("noteForm").classList.contains("hidden"))title=$("noteTitle");
+    if(pickerId==="quickCategory"&&$("quickOverlay")?.classList.contains("show"))
+      title=quickMode==="tasks"?$("quickTaskText"):$("quickNoteText");
+    if(!title||title.textContent.trim())return;
+    title.innerHTML=plainToInlineHtml(category.name);
+    if(pickerId==="taskCategory"){scheduleTaskHistory();if(editingTaskId)persistOpenTask(false)}
+    else if(pickerId==="noteCategory"){scheduleNoteHistory();if(editingNoteId)persistOpenNote(false)}
+    else{quickRefreshPlaceholder();syncQuickControls()}
+  }
+  function chooseCategoryManually(pickerId,id){
+    if(pickerId==="taskCategory"){editorManualCategory=true;editorAutoCategoryId="";}
+    if(pickerId==="quickCategory")quickExplicitCategory=true;
+    setCategoryPicker(pickerId,id);
+    applyCategoryTitleIfBlank(pickerId,id);
+  }
+  function quickRecognizeCategory(){
+    if(quickExplicitCategory||quickMode!=="tasks")return;
+    const next=findSmartCategoryForTitle(quickPlainText())?.id||"inbox";
     if($("quickCategory")?.dataset.value!==next)setCategoryPicker("quickCategory",next);
   }
   function getCategoryPickerValue(id){
@@ -5948,7 +5993,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     const rows=activeCategories().filter(c=>(picker.id==="taskCategory"||(picker.id==="quickCategory"&&currentWorkspace()?.kind==="assistant")||categoryScope(c)!=="event")&&(!q||c.name.toLowerCase().includes(q)));
     box.innerHTML=rows.length?rows.map(c=>`<button class="categorySuggestion" type="button" data-category-id="${esc(c.id)}">${categorySymbolHtml(c)}<span>${esc(c.name)}</span></button>`).join(""):`<div class="categoryEmpty">Sin coincidencias</div>`;
     box.querySelectorAll("[data-category-id]").forEach(b=>b.addEventListener("click",()=>{
-      setCategoryPicker(picker,b.dataset.categoryId);
+      chooseCategoryManually(picker.id,b.dataset.categoryId);
       box.classList.add("hidden");
       input.focus();
     }));
@@ -5971,10 +6016,10 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     const input=picker.querySelector(".categoryPickerInput"),name=String(input.value||"").trim();
     if(!name)return null;
     const existing=categoryByName(name);
-    if(existing){setCategoryPicker(picker,existing.id);return existing.id}
+    if(existing){chooseCategoryManually(picker.id,existing.id);return existing.id}
     const stamp=now(),id=makeId("c"),color=palette[activeCategories().length%palette.length];
     state.categories.push({id,name,color,workspaceId:currentWorkspaceId(),createdAt:stamp,updatedAt:stamp,deletedAt:null,rev:1,syncState:"pending"});
-    setCategoryPicker(picker,id);
+    chooseCategoryManually(picker.id,id);
     scheduleSave();
     renderCategories();
     renderCategoryManage();
@@ -6006,7 +6051,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     input.addEventListener("keydown",e=>{
       if(e.key==="Enter"){
         const exact=categoryByName(input.value);
-        if(exact){e.preventDefault();setCategoryPicker(picker,exact.id);box.classList.add("hidden")}
+        if(exact){e.preventDefault();chooseCategoryManually(picker.id,exact.id);box.classList.add("hidden")}
         else if(input.value.trim()){e.preventDefault();createInlineCategory(picker);box.classList.add("hidden")}
       }
     });
@@ -7383,7 +7428,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
       const id=button.dataset.cardCategory;
       if(!activeCategories().some(c=>c.id===id))return;
       if(ctx.source==="editor"){
-        setCategoryPicker("taskCategory",id);
+        chooseCategoryManually("taskCategory",id);
         $("taskInlineCategory").value=id==="inbox"?"":catName(id);
         hideTaskInlineCategorySuggestions();
         syncTaskEditorMeta();syncTaskInlineForm();
@@ -9527,7 +9572,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     host.querySelectorAll("[data-task-category-suggestion]").forEach(btn=>btn.addEventListener("pointerdown",e=>e.preventDefault()));
     host.querySelectorAll("[data-task-category-suggestion]").forEach(btn=>btn.addEventListener("click",()=>{
       const c=state.categories.find(x=>x.id===btn.dataset.taskCategorySuggestion);if(!c)return;
-      field.value=c.name;setCategoryPicker("taskCategory",c.id);hideTaskInlineCategorySuggestions();syncTaskEditorMeta();syncTaskInlineForm();commitTaskHistory();if(editingTaskId)persistOpenTask(false);
+      field.value=c.name;chooseCategoryManually("taskCategory",c.id);hideTaskInlineCategorySuggestions();syncTaskEditorMeta();syncTaskInlineForm();commitTaskHistory();if(editingTaskId)persistOpenTask(false);
     }));
     const create=host.querySelector("[data-task-category-create]");
     if(create){create.addEventListener("pointerdown",e=>e.preventDefault());create.addEventListener("click",()=>{commitTaskInlineCategory();hideTaskInlineCategorySuggestions()})}
@@ -9537,12 +9582,12 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     const name=String(field.value||"").trim();
     commitTaskHistory();
     if(!name){
-      setCategoryPicker("taskCategory","inbox");
+      chooseCategoryManually("taskCategory","inbox");
     }else{
       const chosen=activeCategories().find(c=>c.id===getCategoryPickerValue("taskCategory")&&c.name.trim().toLocaleLowerCase("es")===name.toLocaleLowerCase("es"));
       const existing=chosen||categoryByName(name);
       if(existing){
-        setCategoryPicker("taskCategory",existing.id);
+        chooseCategoryManually("taskCategory",existing.id);
       }else{
         const picker=$("taskCategory"),input=picker?.querySelector(".categoryPickerInput");
         if(input){
@@ -10075,6 +10120,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     $("editorOverlay").classList.remove("noteEditorMode");$("editorOverlay").classList.add("taskEditorMode");arrangeEditorTop(true);hideNotePanels();hideTaskPanels();$("richToolbar").classList.add("hidden");$("taskRichToolbar").classList.add("hidden");
     savedRichRange=null;savedRichScope=null;activeRichBlockId=null;activeRichScope=null;editingTaskId=t?t.id:null;editingNoteId=null;editorDaysExpanded=false;editorPinned=t?!!t.pinned:false;editorTaskDone=t?!!t.done:false;editorCompletedDates=t?taskCompletedDates(t):[];editorTaskDay=t?taskRelevantDay(t,selectedDate||localDateISO()):"";
     const collab=t?{workspaceId:t.workspaceId||personalWorkspaceId(),createdBy:t.createdBy||"",approvalStatus:t.approvalStatus||"confirmed",requiresApproval:!!t.requiresApproval,assignedTo:t.assignedTo||"",proposalMessage:t.proposalMessage||""}:newItemWorkspaceFields("task");
+    editorManualCategory=!!t&&!!t.category&&t.category!=="inbox";editorAutoCategoryId="";
     editorTaskKind=t?itemKind(t):"event";editorWorkStatus=t?workStatus(t):"pending";editorLinkedTaskId=t?.linkedTaskId||"";editorLinkedEventId=t?.linkedEventId||"";editorMeetingTracked=editorTaskKind==="event"&&(isSharedWorkspace()||(t?!!t.meetingTracked:false));
     editorMeetingStatus=t?.meetingStatus||"scheduled";editorMeetingStatusChanged=false;
     editorMeetingHistory=cloneSerializable(t?.meetingHistory||[]);
@@ -10084,7 +10130,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     $("editorTitle").textContent=t?"Editar tarea":"Nueva tarea";syncTaskKindUI();$("taskForm").classList.remove("hidden");$("noteForm").classList.add("hidden");
     $("taskText").innerHTML=t?sanitizeInlineHtml(t.textHtml||plainToInlineHtml(t.text)):"";$("taskLocation").value=t?.locationText||"";setCategoryPicker("taskCategory",t?t.category:(activeCategory!=="all"?activeCategory:"inbox"));$("taskTags").value=t?normalizeTags(t.tags).join(", "):(activeTag||"");const newEventDefaults=!t&&isSharedWorkspace()?defaultNewEventTimes():null;$("taskDate").value=t?t.dueDate:(newEventDefaults?.date||"");$("taskEndDate").value=t?t.endDate||"":(newEventDefaults?.endDate||"");$("taskTime").value=t?t.dueTime:(newEventDefaults?.start||"");$("taskEndTime").value=t?t.endTime||"":(newEventDefaults?.end||"");$("taskPriority").value=t?t.priority:"normal";$("taskRecurrence").value=t?t.recurrence||"none":"none";const legacyReminder=editorTaskReminders.length?reminderMinutesToLegacy(editorTaskReminders[0]):"at";$("taskReminder").value=[...$("taskReminder").options].some(o=>o.value===legacyReminder)?legacyReminder:"at";
     editorTaskBlocks=t?cloneNoteBlocks(t.blocks||normalizeNoteBlocks([],t.body)):[{id:makeId("b"),type:"paragraph",html:"",checked:false,children:[]}];renderTaskBlocks();$("taskBody").value=t?t.body||"":"";
-    taskCopyMode=false;taskCopySelection.clear();taskCompletedItemsExpanded=false;taskSubtasksExpanded=false;deferredDateAwaitingTime=false;taskActiveTool="";taskInlineOpenPanel="";taskInlineTimeTarget="start";taskInlineDateTarget="start";$("taskInlineDatePanel").classList.add("hidden");$("taskInlineTimePanel").classList.add("hidden");finishInlineWheelEdit(false);editorSubtasks=cloneTaskItems(t?.items||[],false);renderEditorSubtasks();syncTaskTimeButton();$("deleteTaskLabel").textContent=t?"Borrar":"Descartar borrador";updateTaskEditedHint(t);syncTaskEditorMeta();syncAssistantTaskStrip();renderMeetingFollowup();renderTaskReview();$("taskReviewComment").value="";taskInlineMonth=t?.dueDate?dateFromISO(t.dueDate):new Date();syncTaskInlineForm();$("taskCompletedAtEndToggle").checked=completedSubtasksAtEnd();
+    editorDetectTitleCategory();taskCopyMode=false;taskCopySelection.clear();taskCompletedItemsExpanded=false;taskSubtasksExpanded=false;deferredDateAwaitingTime=false;taskActiveTool="";taskInlineOpenPanel="";taskInlineTimeTarget="start";taskInlineDateTarget="start";$("taskInlineDatePanel").classList.add("hidden");$("taskInlineTimePanel").classList.add("hidden");finishInlineWheelEdit(false);editorSubtasks=cloneTaskItems(t?.items||[],false);renderEditorSubtasks();syncTaskTimeButton();$("deleteTaskLabel").textContent=t?"Borrar":"Descartar borrador";updateTaskEditedHint(t);syncTaskEditorMeta();syncAssistantTaskStrip();renderMeetingFollowup();renderTaskReview();$("taskReviewComment").value="";taskInlineMonth=t?.dueDate?dateFromISO(t.dueDate):new Date();syncTaskInlineForm();$("taskCompletedAtEndToggle").checked=completedSubtasksAtEnd();
     resetTaskHistory();openOverlay("editorOverlay");
     // With a title the editor opens for reading; an empty title is ready for typing.
     const shouldFocusTask=options.autoFocus===true||(!$("taskText").textContent.trim()&&options.autoFocus!==false);
@@ -10132,7 +10178,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     hideTaskPanels();hideNotePanels();closeHierarchyPanel();$("richToolbar").classList.add("hidden");$("taskRichToolbar").classList.add("hidden");closeOverlay("editorOverlay");$("editorOverlay").classList.remove("noteEditorMode","taskEditorMode");
     clearTimeout(taskHistoryTimer);taskHistoryTimer=null;taskUndoStack=[];taskRedoStack=[];
     clearTimeout(noteHistoryTimer);noteHistoryTimer=null;noteUndoStack=[];noteRedoStack=[];syncNoteHistoryButtons();
-    taskCopyMode=false;taskCopySelection.clear();editingTaskId=null;editingNoteId=null;editorDaysExpanded=false;editorPinned=false;editorTaskDone=false;editorCompletedDates=[];editorTaskDay="";editorTaskWorkspaceId="";editorTaskCreatedBy="";editorTaskApprovalStatus="confirmed";editorTaskRequiresApproval=false;editorTaskAssignedTo="";editorTaskProposalMessage="";editorTaskKind="event";editorWorkStatus="pending";editorLinkedTaskId="";editorLinkedEventId="";editorSubtasks=[];editorTaskBlocks=[];editorNoteBlocks=[];activeRichBlockId=null;activeRichScope=null;savedRichRange=null;savedRichScope=null;syncEditorPin();syncTaskHistoryButtons();setNativeSearchKeyboardMode(true);
+    editorManualCategory=false;editorAutoCategoryId="";taskCopyMode=false;taskCopySelection.clear();editingTaskId=null;editingNoteId=null;editorDaysExpanded=false;editorPinned=false;editorTaskDone=false;editorCompletedDates=[];editorTaskDay="";editorTaskWorkspaceId="";editorTaskCreatedBy="";editorTaskApprovalStatus="confirmed";editorTaskRequiresApproval=false;editorTaskAssignedTo="";editorTaskProposalMessage="";editorTaskKind="event";editorWorkStatus="pending";editorLinkedTaskId="";editorLinkedEventId="";editorSubtasks=[];editorTaskBlocks=[];editorNoteBlocks=[];activeRichBlockId=null;activeRichScope=null;savedRichRange=null;savedRichScope=null;syncEditorPin();syncTaskHistoryButtons();setNativeSearchKeyboardMode(true);
     returnToCalendarFromEditor();
     if(directorProposalReturn)returnFromDirectorProposal();
     if(assistantReferenceReturn)returnFromAssistantReference();
@@ -11338,7 +11384,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
   $("editorActionBackdrop").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();closeOpenEditorPanel()});
   $("editorPinBtn").addEventListener("click",()=>{const taskOpen=!$("taskForm").classList.contains("hidden");if(taskOpen)commitTaskHistory();else commitNoteHistory();editorPinned=!editorPinned;syncEditorPin();if(taskOpen)commitTaskHistory();else commitNoteHistory()});
   $("noteBackBtn").addEventListener("click",handleEditorBack);
-  ["taskText","noteTitle"].forEach(id=>{const el=$(id);el.addEventListener("focus",rememberRichSelection);el.addEventListener("keyup",rememberRichSelection);el.addEventListener("pointerup",rememberRichSelection);el.addEventListener("input",()=>{rememberRichSelection();if(id==="taskText")scheduleTaskHistory();else scheduleNoteHistory()});el.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const target=id==="taskText"?$("taskBlocksEditor").querySelector(".richText"):$("noteBlocksEditor").querySelector(".richText");target?.focus()}})});
+  ["taskText","noteTitle"].forEach(id=>{const el=$(id);el.addEventListener("focus",rememberRichSelection);el.addEventListener("keyup",rememberRichSelection);el.addEventListener("pointerup",rememberRichSelection);el.addEventListener("input",()=>{rememberRichSelection();if(id==="taskText"){scheduleTaskHistory();editorDetectTitleCategory()}else scheduleNoteHistory()});el.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const target=id==="taskText"?$("taskBlocksEditor").querySelector(".richText"):$("noteBlocksEditor").querySelector(".richText");target?.focus()}})});
   $("taskMeetingNote").addEventListener("change",()=>{commitTaskHistory();persistOpenTask(false)});
   $("taskMeetingNote").addEventListener("input",scheduleTaskHistory);
   $("taskInlineDateBtn").addEventListener("click",()=>{taskInlineDateTarget="start";if(taskInlineOpenPanel==="date"){syncTaskInlineForm();return}setTaskInlinePanel("date")});
