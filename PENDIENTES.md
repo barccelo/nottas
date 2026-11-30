@@ -1,5 +1,14 @@
 # Pendientes de Nottas
 
+## Documentos: categoría e icono (0.27.134)
+
+- [x] Categoría «Documentos» compartida en Oficina, alta sin duplicados al sincronizar.
+- [x] Icono vectorial dedicado en Android y web, selector y editor de categorías.
+- [ ] Verificar Actions y APK firmada en Release para Obtainium.
+- [ ] QA físico: director/asistente, claro/oscuro, selector, filtrado, nueva tarea/carta, sync, reabrir sin duplicar.
+- [ ] Verificar publicación de cambios web; código en rama de previsualización.
+
+
 ## QA visual: estados y responsable de Tarea — 0.27.133 (30/11/2026)
 
 - [x] Reutilizar patrón de opciones Evento (iconos, tintes, SVG de selección) en Estado de Tarea.
