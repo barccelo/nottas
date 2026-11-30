@@ -155,6 +155,20 @@ dialog::backdrop{background:#10101290}form{display:grid;gap:14px}label{display:g
     </div>
     <select id="type" class="hidden" aria-label="Tipo de elemento" tabindex="-1"><option value="note">Nota</option><option value="task">Tarea</option></select>
     <label id="titleRow" class="editor-title-label">Título<input id="title" maxlength="300" placeholder="Título" required autocomplete="off"></label>
+    <div id="editorModalityRow" class="editor-modality hidden">
+      <div class="editor-modality-buttons" role="group" aria-label="Modalidad">
+        <button id="editKindEvent" type="button" aria-pressed="true">Evento</button>
+        <button id="editKindTask" type="button" aria-pressed="false">Tarea</button>
+      </div>
+      <label id="editWorkStateRow" class="editor-work-state hidden">Estado
+        <select id="editWorkStatus">
+          <option value="pending">Pendiente</option>
+          <option value="in_progress">En proceso</option>
+          <option value="waiting">En espera</option>
+          <option value="done">Realizada</option>
+        </select>
+      </label>
+    </div>
     <div id="quickScheduleHint" class="editor-quick-hint hidden" role="status" aria-live="polite">
       <span id="quickScheduleText"></span>
       <button id="quickScheduleApply" type="button" class="editor-quick-apply">Aplicar fecha y hora</button>
