@@ -110,7 +110,7 @@
     const field=context.field,k=field==="date"?"dueDate":"endDate";
     const p=context.item.payload;
     const value=p[k]||"";
-    header(field==="date"?"Fecha de inicio":"Fecha de cierre","ns-calendar");
+    header(field==="date"?(p.itemKind==="task"?"Fecha límite":"Fecha de inicio"):"Fecha de cierre","ns-calendar");
     const body=content();
     let selected=value||"",focus=value?new Date(+value.slice(0,4),+value.slice(5,7)-1,+value.slice(8,10),12):new Date();
     month=new Date(focus.getFullYear(),focus.getMonth(),1);
@@ -254,11 +254,12 @@
     const title={category:"Categoría",priority:"Prioridad",status:"Estado",recurrence:"Repetir"}[field];
     header(title,field==="category"?"ns-folder":field==="priority"?"ns-nav-pinned":field==="status"?"ns-calendar":"ns-nav-refresh");
     const body=content();
+    const work=field==="status"&&p.itemKind==="task";
     const options=field==="category"?window.NottasCategories.choices(context.item.workspaceId):
       field==="priority"?[{id:"normal",name:"Normal"},{id:"high",name:"Alta"},{id:"low",name:"Baja"}]:
       field==="recurrence"?[{id:"none",name:"No repetir"},{id:"daily",name:"Cada día"},{id:"weekdays",name:"Lunes a viernes"},{id:"weekly",name:"Cada semana"},{id:"monthly",name:"Cada mes"}]:
-      [{id:"scheduled",name:"Agendada"},{id:"deferred",name:"Diferida"},{id:"realized",name:"Realizada"},{id:"not_realized",name:"No realizada"},{id:"cancelled",name:"Cancelada"}];
-    const prop=field==="status"?"meetingStatus":field;
+      work?[{id:"pending",name:"Pendiente"},{id:"in_progress",name:"En proceso"},{id:"waiting",name:"En espera"},{id:"done",name:"Realizada"}]:[{id:"scheduled",name:"Agendada"},{id:"deferred",name:"Diferida"},{id:"realized",name:"Realizada"},{id:"not_realized",name:"No realizada"},{id:"cancelled",name:"Cancelada"}];
+    const prop=field==="status"?(work?"workStatus":"meetingStatus"):field;
     let selected=p[prop]|| (field==="category"?"inbox":field==="priority"?"normal":field==="recurrence"?"none":"scheduled");
     const choices=node("div","nottas-float-options");
     for(const c of options){
@@ -273,6 +274,7 @@
     footer(()=>submit(payload=>{
       if(field==="status"&&selected==="deferred"&&!payload.dueDate)throw Error("Para diferir, indica primero una fecha.");
       payload[prop]=selected;
+       if(work)payload.done=selected==="done";
     }));
     position();
   }
