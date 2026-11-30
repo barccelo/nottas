@@ -1,5 +1,12 @@
 # Nottas Design System — 1.3 (integración transversal)
 
+## Categorías inteligentes y bandeja del director (30/11/2026)
+
+- La detección automática se basa en palabras completas y nunca reemplaza una elección manual. La categoría Documentos conserva su icono vectorial.
+- Si se selecciona una categoría antes de escribir el título, insertar su nombre como título de partida sin crear una segunda entidad.
+- En la hoja del director usar cuatro pestañas existentes: Por agendar / Por revisar / Sin cerrar / Pendientes; conservar las diferidas dentro de Sin cerrar y los iconos, colores y acciones originales.
+
+
 ## Categoría Documentos (30/11/2026)
 
 - «Documentos» agrupa cartas, oficios, solicitudes e informes; es categoría de Oficina, no estado ni modalidad.
