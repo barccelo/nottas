@@ -6,7 +6,7 @@
 - **Título de categoría:** al seleccionar manualmente una categoría con el título vacío, se utiliza su nombre como título inicial. Aplica en el editor de tareas/eventos, notas y captura rápida; nunca sobrescribe títulos escritos.
 - **Avisos del director:** la cuarta pestaña de la hoja persistente pasa de «Diferidas» a «Pendientes» y muestra trabajos de modalidad Tarea no realizados de espacios Oficina dirigidos por el usuario, con estados Pendiente / En proceso / En espera y fecha límite. Se incluyen en contador y apertura al entrar. «Por agendar» sigue reservado a eventos propuestos; «Por revisar» a entregables enviados a revisión; «Sin cerrar» agrupa eventos sin resultado confirmado e incluye los diferidos para no perder historial ni acceso.
 - **Web:** detección de palabras y título sustituto en la rama `feature/nottas-web-initial`, sin afirmar despliegue público.
-- **Conservación:** no se modifican recordatorios, revisión y aprobación, horarios, D1, llamadas, sincronización ni API. Versión Android 0.27.135, versionCode 216. QA físico y Release Obtainium pendientes de verificación.
+- **Conservación:** no se modifican recordatorios, revisión y aprobación, horarios, D1, llamadas, sincronización ni API. Versión Android 0.27.135, versionCode 216. **Publicación confirmada:** GitHub Actions 46463301308 terminó completed/success; validación JavaScript, compilación Gradle, firma privada verificada y GitHub Release v0.27.135 con Nottas-v0.27.135.apk (3.180.804 bytes), SHA-256 aad68668923d7c524892b734ccce32058313e970efd43589aeb9d07fb6bcea07, commit 02f38283d160872f4781780fc7ec327d4330b935. Disponible para Obtainium; pruebas físicas pendientes.
 
 
 ## Android 0.27.134 — Categoría compartida Documentos (30/11/2026)
