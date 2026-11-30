@@ -6,7 +6,7 @@
 - Identidad: icono SVG propio de hoja con esquina doblada y líneas de texto (`ns-event-document`), color azul grisáceo `#6a86a7`; se reutiliza el componente `categorySymbolHtml` y la selección existente, sin emojis ni recursos externos.
 - Alta idempotente por espacio al sincronizar: ID `office_document_v1_<workspaceId>` y marcador de versión `office_document_category_v1_<workspaceId>`. Si ya existe una categoría «Documentos», se reutiliza y solo se completa el icono si no tenía uno; no se duplican nombres.
 - El icono está integrado también en la rama web `feature/nottas-web-initial` (sprite y categorías); despliegue público web pendiente de verificación.
-- Sin cambios en subtareas, estados, recordatorios, revisión, tareas antiguas, D1 ni backend. Android 0.27.134, versionCode 215; publicación y QA físico pendientes de confirmación.
+- Sin cambios en subtareas, estados, recordatorios, revisión, tareas antiguas, D1 ni backend. Android 0.27.134, versionCode 215. **Publicación verificada:** GitHub Actions 46461360380 finalizó completed/success; validación JavaScript, compilación Gradle, firma privada y Release v0.27.134 completadas. APK Nottas-v0.27.134.apk (3.176.708 bytes), SHA-256 a657da35bdde51197b9b1b191af922df088231ae08b9781a2e6b5594ab2f33f1; commit eed8f95dd9ff7e91ea3f0ea57ea8416f0a4ed012. Disponible para Obtainium; prueba física y despliegue web pendientes.
 
 
 ## Android 0.27.133 — Identidad visual de Tarea (30/11/2026)
