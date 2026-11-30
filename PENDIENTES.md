@@ -1,5 +1,17 @@
 # Pendientes de Nottas
 
+## Seguimiento de 0.27.135 — categorías inteligentes y Pendientes
+
+- [x] Palabras «carta», «documento», «solicitud», «oficio», «informe» y plurales reconocidas en editor y captura rápida.
+- [x] Selección manual de categoría con título vacío crea título predeterminado; nunca sobreescribe texto existente.
+- [x] El director puede ver tareas sin realizar en «Pendientes» con contador y aviso persistente.
+- [x] Diferidas conservadas en «Sin cerrar»; se mantienen «Por agendar» y «Por revisar».
+- [x] Web actualizada en rama de desarrollo; despliegue público todavía no verificado.
+- [ ] Verificar compilación, firma y APK en Release para Obtainium.
+- [ ] QA físico Android: ambos roles, tareas sin fecha, cambios de estado, documentos, categorías manuales, avisos y recordatorios.
+- [ ] Probar sincronización web↔Android y persistencia de los contadores.
+
+
 ## Documentos: categoría e icono (0.27.134)
 
 - [x] Categoría «Documentos» compartida en Oficina, alta sin duplicados al sincronizar.
