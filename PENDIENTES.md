@@ -4,7 +4,7 @@
 
 - [x] Retirados max-width 520px y 12px de padding horizontal externo solo en la hoja de mensajes.
 - [x] Mantenido el padding interior y la alineación con el ancho del viewport.
-- [ ] Verificar GitHub Actions, APK firmada y Release para Obtainium.
+- [x] Verificados GitHub Actions `46452678058`, APK firmada y Release `v0.27.131` para Obtainium.
 - [ ] Prueba real en Android: asistente/director en tema oscuro/claro, teclado visible/oculto, historial plegado/expandido.
 
 
