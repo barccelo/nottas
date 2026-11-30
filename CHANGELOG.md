@@ -1,5 +1,13 @@
 # Historial de cambios de Nottas
 
+## Android 0.27.133 — Identidad visual de Tarea (30/11/2026)
+
+- **Motivo:** captura en modo oscuro de «Carta de semáforo»: Estado/Pendiente y Responsable/Sin asignar tenían botones genéricos, la hoja Estado carecía de iconos y check vectorial y seguían encabezados «Herramientas del evento» / «Estado del evento».
+- **Corrección:** ambas modalidades reutilizan las mismas tarjetas Nottas de selección (stateGlyph, stateCopy, stateIndicator SVG y colores semánticos), con símbolos distintos para Pendiente, En proceso, En espera y Realizada. El selector Responsable se presenta en la hoja inferior existente con iniciales, rol y check vectorial, y deja de usar un menú incrustado improvisado. El control segmentado y chips superiores emplean tokens Design System 1.3, superficies discretas y estados de tema claro/oscuro.
+- **Rótulos:** Estado de la tarea, Herramientas de la tarea y subtítulo coherente con la modalidad; los eventos conservan los suyos.
+- **Alcance:** solo HTML/CSS/JS de interfaz Android, sin cambiar payload, normalización, recordatorios, revisión, sincronización, Cloudflare ni el modelo de fechas. Versión 0.27.133, versionCode 214. QA visual físico claro/oscuro y publicación Obtainium por verificar.
+
+
 ## Android 0.27.132 — Modalidades Evento y Tarea (30/11/2026)
 
 - Modalidad itemKind=event|task en la entidad existente. Todo registro previo conserva event por defecto y el circuito Propuesta → Agendada → Realizada, Diferida/Cancelada.
