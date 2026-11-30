@@ -1,5 +1,12 @@
 # Nottas Design System — 1.3 (integración transversal)
 
+## Panel de mensajes: continuidad de superficies en oscuro (30/11/2026)
+
+- El contenedor `#assistantNoticeOverlay .assistantNoticeSheet` **debe usar el mismo fondo `#1c1c1e`** que `.assistantNoticeComposer` y `.assistantNoticePresetsBlock` en modo oscuro. La regla global de `.sheet` negro puro no aplica visualmente aquí.
+- Mantener idénticos el ancho, márgenes y radio en claro/oscuro. Los únicos separadores son bordes sutiles, nunca franjas negras.
+- Para cambiar geometría, antes comparar ambas cuentas (asistente/director) y ambos temas; no introducir correcciones geométricas para un problema causado por color.
+
+
 ## Compositor de mensajes · 30/11/2026
 
 - Hoja compacta con 12 px de separación lateral y radio completo, alineada con los formularios flotantes de Nottas.
