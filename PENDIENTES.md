@@ -5,8 +5,8 @@
 - [x] Localizado el error de modo de redirección en las dos peticiones a la Google Docs API.
 - [x] Cambiadas las peticiones a `redirect:"manual"` con rechazo explícito de 3xx, sin exponer tokens a otras URL.
 - [x] Pruebas automáticas para 200 y 302, con validación del modo admitido por Cloudflare.
-- [ ] Confirmar GitHub Actions de Worker, despliegue y endpoint `/health`.
-- [ ] Confirmar APK privada firmada en Release `v0.27.128` para Obtainium.
+- [x] Worker corregido publicado: Actions `46443098244` completada con éxito, comprobaciones de health y OAuth existentes correctas.
+- [x] APK firmada en Release `v0.27.128` y Actions `46443098376` finalizada con éxito; distribución Obtainium confirmada.
 - [ ] Volver a abrir la misma carta desde Android; validar lectura de texto y comentarios reales con Google.
 - [ ] Confirmar que no hubo cambios en tareas, notas ni sincronización Android↔Web.
 
