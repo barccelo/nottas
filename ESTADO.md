@@ -1,5 +1,13 @@
 # Estado actual de Nottas
 
+## Android 0.27.131 — Mensajes a ancho completo (30/11/2026)
+
+- **Solicitud:** eliminar las franjas laterales del panel «Mensajes al jefe» / «Mensajes al asistente» en ambos temas.
+- **Cambio:** se elimina el padding lateral de #assistantNoticeOverlay y el límite de ancho de 520 px; .assistantNoticeSheet ocupa el 100 % del ancho disponible, sin margin lateral y con esquinas superiores redondeadas. Se conservan 14 px de padding interior y el comportamiento del teclado e historial.
+- **Alcance:** solo CSS Android en nottas.html; sin cambios en mensajería, estado, FCM, sincronización, backend o web. Versión 0.27.131, versionCode 212.
+- **Validación:** inspección de selectores y reglas CSS; pendientes compilación/firma/Release por GitHub Actions y prueba visual física (director/asistente, claro/oscuro, IME abierto/cerrado).
+
+
 ## Android 0.27.130 — Unificar el fondo del panel de mensajes en tema oscuro (30/11/2026)
 
 - **Error reproducible a partir de las 4 capturas del usuario:** en claro el panel tiene fondo uniforme; en oscuro aparecen franjas negras alrededor de la cabecera, separadores y compositor, simulando recorte y pérdida de ancho en director y asistente. Causa exacta: regla global `html[data-theme="dark"] .sheet{background:#000}` frente a `html[data-theme="dark"] .assistantNoticeComposer,.assistantNoticePresetsBlock{background:#1c1c1e}`.

@@ -10,8 +10,8 @@ android {
         applicationId = "com.nottas.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 211
-        versionName = "0.27.130"
+        versionCode = 212
+        versionName = "0.27.131"
     }
 
     buildTypes {

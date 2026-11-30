@@ -1,5 +1,13 @@
 # Pendientes de Nottas
 
+## QA ancho completo de mensajes · 0.27.131 (30/11/2026)
+
+- [x] Retirados max-width 520px y 12px de padding horizontal externo solo en la hoja de mensajes.
+- [x] Mantenido el padding interior y la alineación con el ancho del viewport.
+- [ ] Verificar GitHub Actions, APK firmada y Release para Obtainium.
+- [ ] Prueba real en Android: asistente/director en tema oscuro/claro, teclado visible/oculto, historial plegado/expandido.
+
+
 ## QA dark mode mensajes · 0.27.130 (30/11/2026)
 
 - [x] Identificada la regla `.sheet` negro puro que contrastaba con `#1c1c1e` en los bloques internos del formulario oscuro.

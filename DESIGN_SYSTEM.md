@@ -1,5 +1,12 @@
 # Nottas Design System — 1.3 (integración transversal)
 
+## Panel de mensajes sin franjas laterales (30/11/2026)
+
+- La hoja de mensajes ocupa el 100 % del ancho disponible de pantalla; no usar max-width ni márgenes laterales externos.
+- Conservar padding interno de 14 px para legibilidad, y redondeo solo en esquinas superiores; fondos continuos en ambos temas.
+- Mantener la adaptación al teclado, el historial y los controles en ambas cuentas.
+
+
 ## Panel de mensajes: continuidad de superficies en oscuro (30/11/2026)
 
 - El contenedor `#assistantNoticeOverlay .assistantNoticeSheet` **debe usar el mismo fondo `#1c1c1e`** que `.assistantNoticeComposer` y `.assistantNoticePresetsBlock` en modo oscuro. La regla global de `.sheet` negro puro no aplica visualmente aquí.
