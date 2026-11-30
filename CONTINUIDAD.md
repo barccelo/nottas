@@ -1,5 +1,14 @@
 # Continuidad operativa de Nottas
 
+## Android 0.27.130 — Unificar el fondo del panel de mensajes en tema oscuro (30/11/2026)
+
+- **Error reproducible a partir de las 4 capturas del usuario:** en claro el panel tiene fondo uniforme; en oscuro aparecen franjas negras alrededor de la cabecera, separadores y compositor, simulando recorte y pérdida de ancho en director y asistente. Causa exacta: regla global `html[data-theme="dark"] .sheet{background:#000}` frente a `html[data-theme="dark"] .assistantNoticeComposer,.assistantNoticePresetsBlock{background:#1c1c1e}`.
+- **Corrección mínima:** unificar **únicamente** el fondo de `#assistantNoticeOverlay .assistantNoticeSheet` en modo oscuro a `#1c1c1e` (incluida la clase `.sheetExpanded`). El contenedor, cabecera, espacio entre secciones, área de mensajes rápidos y formulario quedan visualmente continuos; conserva divisores tenues intencionales.
+- **No cambiar geometría:** se conserva íntegra la disposición y altura comprobable de las capturas en modo claro de 0.27.129; ninguna modificación en ancho, padding, altura, teclado, historial, gestos, botones o mensajes rápidos.
+- **Regresión evitada:** el cambio está limitado a 394 caracteres de CSS y no modifica JavaScript (sintaxis verificada), autenticación, envío, FCM, menciones, roles, notas/tareas, cursor local-first, sincronización, backend o interfaz web.
+- **Versión:** Android `0.27.130`, `versionCode 211`, publicación vía GitHub Actions y APK firmada para Obtainium; verificar resultado y realizar comparación visual real de tema claro/oscuro desde director y asistente.
+
+
 ## Android 0.27.129 — Ventana de mensajes adaptable (30/11/2026)
 
 - **Problema visual reportado:** en el espacio del asistente, «Mensajes al jefe» queda cortada por abajo (campo de escritura/Enviar) o se extiende hasta los bordes, especialmente con el teclado abierto. La hoja actual mezcla altura de pantalla casi completa con reglas distintas al plegar historial y teclado.

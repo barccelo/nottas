@@ -2419,6 +2419,14 @@ body.imeVisible #assistantNoticeOverlay .assistantNoticeInput{
   #assistantNoticeOverlay .assistantNoticeSheet .sheetHandle{height:14px}
   #assistantNoticeOverlay .assistantNoticeSheet .sheetHeader{margin-bottom:3px}
 }
+
+/* Dark-mode visual continuity for the messaging sheet.
+   Global dark .sheet sets pure black, whereas the messaging sections are
+   #1c1c1e. On light theme these surfaces already match. Do not alter geometry. */
+html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet,
+html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpanded{
+  background:#1c1c1e;
+}
 </style>
 <link rel="stylesheet" href="design-system.css">
 <link rel="stylesheet" href="nottas-updates.css">

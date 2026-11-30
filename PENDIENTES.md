@@ -1,5 +1,15 @@
 # Pendientes de Nottas
 
+## QA dark mode mensajes · 0.27.130 (30/11/2026)
+
+- [x] Identificada la regla `.sheet` negro puro que contrastaba con `#1c1c1e` en los bloques internos del formulario oscuro.
+- [x] Unificado el fondo del panel de mensajes en oscuro, sin modificar geometría/funciones (modo claro idéntico).
+- [x] Validada sintaxis del JavaScript HTML original; sin modificaciones a sincronización, mensajería, backend ni web.
+- [ ] Verificar GitHub Actions, firma y APK publicada en Releases para Obtainium.
+- [ ] Comparar visualmente en Android real los 4 escenarios: asistente oscuro/claro, director oscuro/claro; teclado abierto/cerrado.
+- [ ] Validar abrir/cerrar historial, mensajes rápidos y envío, y que desaparezcan las franjas negras.
+
+
 ## QA del panel de mensajes · 0.27.129 (30/11/2026)
 
 - [x] Limitar ancho con márgenes externos y esquinas completas en ambas vistas director/asistente.
