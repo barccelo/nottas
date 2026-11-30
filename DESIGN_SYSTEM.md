@@ -1,5 +1,12 @@
 # Nottas Design System — 1.3 (integración transversal)
 
+## Modalidades Evento y Tarea (30/11/2026)
+
+- Control segmentado plano dentro del editor Evento / Tarea, reutilizando sus formularios.
+- Evento mantiene estados tradicionales; Tarea muestra Pendiente, En proceso, En espera, Realizada, fecha límite opcional, responsable y vinculación a evento.
+- Preservar recordatorios, subtareas, editor de texto, revisión y arquitectura local-first; controles sin sombras clásicas.
+
+
 ## Panel de mensajes sin franjas laterales (30/11/2026)
 
 - La hoja de mensajes ocupa el 100 % del ancho disponible de pantalla; no usar max-width ni márgenes laterales externos.
