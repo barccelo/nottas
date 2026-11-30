@@ -4,7 +4,7 @@
 
 - [x] Categoría «Documentos» compartida en Oficina, alta sin duplicados al sincronizar.
 - [x] Icono vectorial dedicado en Android y web, selector y editor de categorías.
-- [ ] Verificar Actions y APK firmada en Release para Obtainium.
+- [x] Verificados GitHub Actions 46461360380 y APK privada firmada en Release v0.27.134 para Obtainium.
 - [ ] QA físico: director/asistente, claro/oscuro, selector, filtrado, nueva tarea/carta, sync, reabrir sin duplicar.
 - [ ] Verificar publicación de cambios web; código en rama de previsualización.
 
