@@ -7,7 +7,7 @@
 - [x] El director puede ver tareas sin realizar en «Pendientes» con contador y aviso persistente.
 - [x] Diferidas conservadas en «Sin cerrar»; se mantienen «Por agendar» y «Por revisar».
 - [x] Web actualizada en rama de desarrollo; despliegue público todavía no verificado.
-- [ ] Verificar compilación, firma y APK en Release para Obtainium.
+- [x] Verificados GitHub Actions 46463301308, compilación, firma privada y Release v0.27.135 para Obtainium.
 - [ ] QA físico Android: ambos roles, tareas sin fecha, cambios de estado, documentos, categorías manuales, avisos y recordatorios.
 - [ ] Probar sincronización web↔Android y persistencia de los contadores.
 
