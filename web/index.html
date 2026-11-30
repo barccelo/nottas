@@ -21,7 +21,8 @@ dialog{width:min(540px,calc(100% - 24px));max-height:90vh;overflow:auto;border:1
 dialog::backdrop{background:#10101290}form{display:grid;gap:14px}label{display:grid;gap:6px;font-size:13px;font-weight:600}.actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.notice{font-size:13px;color:var(--muted);line-height:1.5}.status{font-size:13px;color:var(--muted);min-height:20px}.hidden{display:none!important}
 @media(prefers-color-scheme:dark){:root{--bg:#101012;--surface:#1c1c1e;--fg:#f5f5f7;--muted:#a2a2ab;--line:#39393e;--blue:#4b9aff}}
 @media(max-width:730px){.app{grid-template-columns:1fr;grid-template-rows:60px auto auto}header{padding:10px 14px}aside{border:0;border-bottom:1px solid var(--line);display:flex;gap:4px;padding:6px 10px;overflow-x:auto}aside .nav{width:auto;white-space:nowrap;margin:0}main{padding:16px}.brand{font-size:19px}.cards{columns:1}}
-</style><link rel="stylesheet" href="/assets/nottas-ui.css"></head><body>
+</style><link rel="stylesheet" href="/assets/nottas-ui.css"><link rel="stylesheet" href="/assets/nottas-google-docs.css">
+</head><body>
 <div class="app">
   <header>
     <button id="sidebarToggle" class="icon-action menu-toggle" type="button" aria-label="Abrir menú"><svg class="ns-icon" viewBox="0 0 24 24"><use href="/assets/nottas-icons.svg#ns-nav-menu"></use></svg></button>
@@ -484,5 +485,10 @@ window.addEventListener("storage",event=>{
   }
 });
 window.NottasBrowserSession={get remembered(){return rememberThisBrowser},setRemember:setRememberSession};
+window.NottasDocsBridge={
+  connected:()=>!!state.token&&!!state.api,
+  request:(path,options={})=>request(path,options.method||"GET",options.body===undefined?null:options.body),
+  external:url=>window.open(url,"_blank","noopener,noreferrer")
+};
 restoreAccount();
-</script><script src="/assets/nottas-schedule.js" defer></script><script src="/assets/nottas-categories.js" defer></script><script src="/assets/nottas-editor.js" defer></script><script src="/assets/nottas-ui.js" defer></script><script src="/assets/nottas-float.js" defer></script></body></html>
+</script><script src="/assets/nottas-schedule.js" defer></script><script src="/assets/nottas-categories.js" defer></script><script src="/assets/nottas-editor.js" defer></script><script src="/assets/nottas-ui.js" defer></script><script src="/assets/nottas-float.js" defer></script><script src="/assets/nottas-google-docs.js" defer></script></body></html>
