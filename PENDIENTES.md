@@ -5,7 +5,7 @@
 - [x] Modalidad y estados diferenciados Android y servidor, fechas opcionales para tareas.
 - [x] Recordatorios reutilizan la programación nativa existente.
 - [x] Worker de sincronización desplegado y editor web actualizado en rama experimental.
-- [ ] Verificar build, APK firmada y Release Obtainium.
+- [x] Verificados build, firma privada y Release v0.27.132 para Obtainium; Actions 46457343412 completada correctamente.
 - [ ] QA físico: crear tarea sin fecha, estados, responsable, subtareas, revisión, vínculo evento y regreso.
 - [ ] QA recordatorios: tarea con fecha límite con/sin hora, reprogramar, marcar realizada y eliminar; alarma nativa.
 - [ ] QA bidireccional Android director ↔ asistente y web; persistencia, conflicto, offline y recurrencia.
