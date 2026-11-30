@@ -9,8 +9,8 @@
 - [ ] **Usuario:** habilitar Docs API, registrar nuevo redirect y scope en Google Cloud; autorizar cada cuenta.
 - [ ] Verificar OAuth real en Android y web: vínculo privado, permisos de solo lectura y comentarios.
 - [ ] Probar documento con varias pestañas, tablas, imágenes, párrafos, comentario anclado, respuesta y resolución en Google Docs.
-- [ ] Verificar APK firmada en Release 0.27.127 y despliegue backend GitHub Actions.
-- [ ] Publicar actualización de la web de previsualización en Cloudflare y comprobar ambas plataformas.
+- [x] APK firmada y Release `v0.27.127` verificadas (Actions `46439377196`); Worker backend desplegado y verificado (Actions `46439377163`).
+- [x] Web `nottas-web-preview` publicada en Cloudflare; módulos y rutas de `/`, `/index.html` comprobados, `/stable` y `/classic` conservados. Pruebas funcionales reales entre web y Android pendientes.
 - [ ] Validar Android↔Web y offline↔online con tareas y notas durante uso del visor, sin regresiones.
 
 
