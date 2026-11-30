@@ -6,7 +6,7 @@
 - **Corrección mínima:** unificar **únicamente** el fondo de `#assistantNoticeOverlay .assistantNoticeSheet` en modo oscuro a `#1c1c1e` (incluida la clase `.sheetExpanded`). El contenedor, cabecera, espacio entre secciones, área de mensajes rápidos y formulario quedan visualmente continuos; conserva divisores tenues intencionales.
 - **No cambiar geometría:** se conserva íntegra la disposición y altura comprobable de las capturas en modo claro de 0.27.129; ninguna modificación en ancho, padding, altura, teclado, historial, gestos, botones o mensajes rápidos.
 - **Regresión evitada:** el cambio está limitado a 394 caracteres de CSS y no modifica JavaScript (sintaxis verificada), autenticación, envío, FCM, menciones, roles, notas/tareas, cursor local-first, sincronización, backend o interfaz web.
-- **Versión:** Android `0.27.130`, `versionCode 211`, publicación vía GitHub Actions y APK firmada para Obtainium; verificar resultado y realizar comparación visual real de tema claro/oscuro desde director y asistente.
+- **Publicación confirmada:** Android `0.27.130`, `versionCode 211`, GitHub Actions `46450781260` terminó `completed/success`; pasos de compilación Android, firma privada y publicación en Obtainium completados. Release `v0.27.130` contiene APK `Nottas-v0.27.130.apk` (3.172.612 bytes), SHA-256 `ba4881da12b18723248e29c9fa5a0a87910408012c7d99a11a793b875b3cd230`, apuntando al commit `dfb351785533d406bf29feb35621b87dc8f8ccd3`. **Prueba visual real pendiente** con cuatro combinaciones (asistente/director; oscuro/claro) y teclado abierto/cerrado.
 
 
 ## Android 0.27.129 — Ventana de mensajes adaptable (30/11/2026)
