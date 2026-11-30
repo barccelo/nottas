@@ -692,6 +692,80 @@ async function pullSync(url, auth, env) {
   return json({ cursor, changes, workspaces: await workspaceRows(auth.userId, env) });
 }
 
+
+/** Review lives inside the existing task JSON; no D1 schema migration. */
+export function applyTaskReview(previous, incoming, role, actorId, timestamp = Date.now()) {
+  const prior = previous || {};
+  const known = ["reviewRequired","reviewStatus","reviewHistory","reviewComment","reviewRequestedBy"]
+    .some(key=>Object.prototype.hasOwnProperty.call(incoming,key));
+  if(!known && !prior.reviewRequired)return incoming;
+  const priorRequired=!!prior.reviewRequired;
+  const priorStatus=priorRequired&&["draft","pending","changes_requested","approved"].includes(prior.reviewStatus)
+    ?prior.reviewStatus:(priorRequired?"draft":"none");
+  let required=Object.prototype.hasOwnProperty.call(incoming,"reviewRequired")
+    ?!!incoming.reviewRequired:priorRequired;
+  if(priorStatus==="pending"&&role!=="owner"&&!required)required=true;
+  const desired=required&&["draft","pending","changes_requested","approved"].includes(incoming.reviewStatus)
+    ?incoming.reviewStatus:(required?(priorStatus==="none"?"draft":priorStatus):"none");
+  let status=desired;
+  if(!required)status="none";
+  if(required&&!priorRequired&&status!=="draft"&&!(status==="pending"&&["assistant","owner"].includes(role)))status="draft";
+  if(required&&priorRequired&&desired!==priorStatus){
+    const assistantSubmit=desired==="pending"&&["draft","changes_requested"].includes(priorStatus);
+    const ownerDecision=role==="owner"&&priorStatus==="pending"&&["approved","changes_requested"].includes(desired);
+    if(!assistantSubmit&&!ownerDecision)status=priorStatus;
+  }
+  const changed=status!==priorStatus || required!==priorRequired;
+  const history=Array.isArray(prior.reviewHistory)?prior.reviewHistory.filter(x=>x&&typeof x==="object").slice(-39):[];
+  let comment=String(prior.reviewComment||"").slice(0,500);
+  let requestedBy=String(prior.reviewRequestedBy||"").slice(0,100);
+  if(changed){
+    comment=String(incoming.reviewComment||"").trim().slice(0,500);
+    if(status==="pending")requestedBy=actorId;
+    history.push({at:timestamp,by:actorId,status,note:comment});
+  }
+  incoming.reviewRequired=required;
+  incoming.reviewStatus=status;
+  incoming.reviewComment=comment;
+  incoming.reviewRequestedBy=requestedBy;
+  incoming.reviewHistory=history.slice(-40);
+  return incoming;
+}
+
+export function keepIncompleteProposalPending(previous,payload) {
+  const proposed=["proposed","changes_requested"].includes(previous?.approvalStatus);
+  const confirming=["confirmed","scheduled"].includes(payload.approvalStatus);
+  if(proposed&&confirming&&(!/^\d{4}-\d{2}-\d{2}$/.test(String(payload.dueDate||""))||
+    !/^([01]\d|2[0-3]):[0-5]\d$/.test(String(payload.dueTime||"")))){
+    payload.approvalStatus=previous.approvalStatus;
+    payload.requiresApproval=true;
+  }
+  return payload;
+}
+
+function referenceToken(type,id,title){
+  return "[["+type+":"+id+"|"+String(title||"Elemento").replace(/[|\[\]\r\n]/g," ").slice(0,75)+"]]";
+}
+
+async function notifyReviewTransition(signal, workspace, auth, env) {
+  const to=signal.status==="pending"?workspace.owner_user_id:signal.requestedBy;
+  if(!to||to===auth.userId||!await membership(signal.workspaceId,to,env))return;
+  const prefix=signal.status==="pending"?"Lista para revisión":
+    signal.status==="approved"?"Revisión aprobada":"Correcciones solicitadas";
+  const body=(prefix+": "+referenceToken("task",signal.id,signal.title)).slice(0,280);
+  await ensureAssistantMessagesTable(env);
+  const id=crypto.randomUUID(),createdAt=Date.now();
+  await env.DB.prepare("INSERT INTO assistant_messages(id,workspace_id,from_user_id,to_user_id,reply_to_id,body,created_at) VALUES(?,?,?,?,?,?,?)")
+    .bind(id,signal.workspaceId,auth.userId,to,null,body,createdAt).run();
+  try{
+    await sendAssistantCallPush(to,{
+      type:"assistant_notice",noticeId:id,workspaceId:signal.workspaceId,
+      fromName:auth.displayName||"Oficina",fromRole:signal.status==="pending"?"assistant":"owner",
+      message:prefix+": "+signal.title.slice(0,90)
+    },env);
+  }catch(error){console.error("Review push:",String(error?.message||error).slice(0,140))}
+}
+
 async function pushSync(request, auth, env) {
   const body = await bodyJson(request);
   const changes = Array.isArray(body.changes) ? body.changes.slice(0, 200) : [];
@@ -701,6 +775,7 @@ async function pushSync(request, auth, env) {
   const conflicts = [];
   const touchedWorkspaces = new Set();
   const proposalSignals = new Map();
+  const reviewSignals = new Map();
   const reminderSignals = new Map();
   const pushDelivery = [];
 
@@ -780,6 +855,12 @@ async function pushSync(request, auth, env) {
       payload.requiresApproval = ["proposed","changes_requested"].includes(requestedStatus);
     }
 
+    if(entityType==="task"){
+      const previous=current?safeJson(current.payload_json,{}):null;
+      applyTaskReview(previous,payload,membershipRoles.get(workspaceId),auth.userId);
+      keepIncompleteProposalPending(previous,payload);
+    }
+
     // Deletion is terminal for a category: never let a second phone, an old
     // export or a delayed offline edit silently recreate it.
     if(entityType==="category"&&current?.deleted_at&&!deletedAt){
@@ -819,6 +900,15 @@ async function pushSync(request, auth, env) {
     touchedWorkspaces.add(workspaceId);
     if (entityType === "task") {
       const previous = current ? safeJson(current.payload_json, {}) : null;
+      const before=previous?.reviewRequired?previous.reviewStatus||"draft":"none";
+      if(!deletedAt&&payload.reviewRequired&&payload.reviewStatus!==before&&
+        ["pending","approved","changes_requested"].includes(payload.reviewStatus)){
+        const arr=reviewSignals.get(workspaceId)||[];
+        arr.push({workspaceId,id:entityId,status:payload.reviewStatus,
+          requestedBy:String(payload.reviewRequestedBy||""),
+          title:textValue(payload.text||"Tarea",105)});
+        reviewSignals.set(workspaceId,arr);
+      }
       // Compact, server-authoritative schedule changes reach Android even with
       // the app closed. Never put the full task body/subtasks into FCM data.
       const scheduleFields = ["text","dueDate","endDate","dueTime","endTime","reminders",
@@ -876,6 +966,12 @@ async function pushSync(request, auth, env) {
       pushDelivery.push({workspaceId, ...delivery});
       if (reminderSignals.has(workspaceId)) {
         await pushWorkspaceReminderPatches(workspaceId, auth.userId, reminderSignals.get(workspaceId), env);
+      }
+      if(workspace.kind==="assistant"){
+        for(const signal of reviewSignals.get(workspaceId)||[]){
+          try{await notifyReviewTransition(signal,workspace,auth,env)}
+          catch(error){console.error("Review notification:",String(error?.message||error).slice(0,150))}
+        }
       }
       if(proposal&&workspace.kind==="assistant"&&workspace.owner_user_id!==auth.userId) {
         await sendPushToUser(workspace.owner_user_id,{
@@ -1095,6 +1191,14 @@ async function createAssistantMessage(request,workspaceId,auth,env) {
   const body=await bodyJson(request);
   const message=String(body.message||"").trim();
   if(!message||message.length>280)return json({error:"invalid_message",message:"Escribe entre 1 y 280 caracteres."},400);
+  const refs=[...message.matchAll(/\[\[(task|note):([A-Za-z0-9._-]{1,120})\|([^\]\r\n]{1,80})\]\]/g)];
+  if(refs.length>5)return json({error:"too_many_references"},400);
+  for(const match of refs){
+    const item=await env.DB.prepare(
+      "SELECT id FROM items WHERE workspace_id=? AND entity_type=? AND id=? AND deleted_at IS NULL"
+    ).bind(workspaceId,match[1],match[2]).first();
+    if(!item)return json({error:"invalid_reference",message:"La tarea o nota enlazada no está disponible en este espacio."},400);
+  }
   await ensureAssistantMessagesTable(env);
   const replyToId=textValue(body.replyToId,80);
   let target=null;
@@ -1129,11 +1233,12 @@ async function createAssistantMessage(request,workspaceId,auth,env) {
   // Persist first: push delivery can fail while the recipient is offline.
   let pushed=0;
   try{
+    const preview=message.replace(/\[\[(task|note):([A-Za-z0-9._-]{1,120})\|([^\]\r\n]{1,80})\]\]/g,(_full,_type,_id,title)=>"@"+title);
     const result=await sendAssistantCallPush(target,{
       type:"assistant_notice",noticeId:id,workspaceId,
       fromName:auth.displayName|| (access.role==="owner"?"Jefe":"Asistente"),
       fromRole:access.role,
-      message
+      message:preview
     },env);
     pushed=result.accepted;
   }catch(error){console.error("Assistant message push:",String(error?.message||error).slice(0,180))}

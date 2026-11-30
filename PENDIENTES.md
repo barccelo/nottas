@@ -1,5 +1,20 @@
 # Pendientes de Nottas
 
+## QA integración colaborativa 0.27.126 — 30/11/2026
+
+- [x] Revisión de tareas con permiso por rol y eventos auditados en servidor, bandeja «Por revisar».
+- [x] Referencias con @ a tareas/notas compartidas en mensajes, usando IDs y columnas de mensajes existentes.
+- [x] Validación de fecha/hora al confirmar desde tarjeta, editor y bandeja; protección complementaria en servidor.
+- [x] Compatibilidad de payload JSON: preservación de campos nuevos al sincronizar desde clientes antiguos y aceptación revisada por versión.
+- [ ] Ejecutar pruebas automáticas de Worker en GitHub Actions y verificar despliegue de producción.
+- [ ] Confirmar firma de APK y Release Obtainium `0.27.126`.
+- [ ] Test real director/asistente: offline → online, cambio concurrente de tarea, revisión → aprobar y pedir correcciones, notificaciones incluso sin app abierta.
+- [ ] Test enlaces: búsqueda por @, selección/copia, tarea/nota eliminada, cambio de espacio, roles, volver a mensajes.
+- [ ] Test propuestas con 0/1/2 campos temporales ausentes desde las tres rutas de confirmación, incluidas zonas horarias.
+- [ ] Adaptar y desplegar interfaz web colaborativa; backend preserva el estado de revisión al recibir ediciones de clientes web anteriores.
+- [ ] Corregir resultados de QA de editor continuo 0.27.125 en Android físico.
+
+
 ## QA Android 0.27.125 (22/11/2026)
 
 - [x] Edición continua con selección nativa entre bloques; barra provisional eliminada.

@@ -1,5 +1,16 @@
 # Historial de cambios de Nottas
 
+## Android 0.27.126 — revisión de trabajos, referencias @ y propuestas completas (30/11/2026)
+
+- **Revisión independiente de la agenda:** tareas compartidas pueden activar «Requiere revisión», enviar el trabajo al director, aprobarlo o solicitar correcciones con comentario e historial auditable. Nueva pestaña «Por revisar» en la bandeja del director; contador integrado con los avisos existentes.
+- **Notificación confiable:** cada transición aceptada en el servidor genera un mensaje persistente a su destinatario y un push de tipo `assistant_notice`. Si Firebase falla, el cambio sigue guardado y el mensaje permanece disponible. No hay polling ni canales paralelos.
+- **Referencias @:** autocompletado de tareas y notas del mismo espacio en los mensajes; editor muestra @Título, almacena `[[task|note:id|título]]` con ID estable dentro de la columna `body` existente, valida en servidor que el destino existe en el espacio, renderiza vínculo y abre el elemento con regreso a la conversación.
+- **Propuestas incompletas:** Confirmar exige fecha real y hora válida; formulario ligero solicita solo los campos ausentes. Se validan los accesos desde bandeja, estado de tarjeta y editor. El Worker preserva propuestas incompletas frente a clientes anteriores.
+- **Sin migración:** los campos `reviewRequired`, `reviewStatus`, `reviewComment`, `reviewRequestedBy` y `reviewHistory` forman parte del JSON de tareas que ya se sincroniza. El Worker conserva esos campos cuando un cliente antiguo no los envía y asigna autoría/hora del historial en servidor. La respuesta aceptada solo actualiza los campos de colaboración de la revisión exacta enviada, sin sobreescribir contenido local nuevo.
+- **Protecciones:** las decisiones sobre trabajos pendientes solo puede tomarlas el director; la app usa los permisos de espacios compartidos; las referencias se validan en backend; no se tocan las estructuras D1, cursores, FCM base, WSS, auth, recordatorios, persistencia de notas ni respaldos.
+- **Versiones previstas:** Android `0.27.126` / `versionCode 207`; Worker del mismo commit. Pruebas automáticas de transición y aprobación de agenda agregadas. Comprobar Actions + APK firmada en Release para Obtainium; pruebas físicas entre dos dispositivos y web en nube pendientes.
+
+
 ## Android 0.27.125 — selección nativa en editor continuo (22/11/2026)
 
 - Editor de notas y descripción de tareas con **un único host contenteditable** por documento, sin campos editables independientes por bloque. Permite selección nativa de varios párrafos, viñetas, números y casillas con menú Android o teclado.
