@@ -6090,8 +6090,8 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
   // schedule native alarms, nor accept stale native "complete" actions.
   function taskEligibleForReminder(t){
     if(!t||t.deletedAt||t.done)return false;
-    if(["rejected","cancelled","proposed","changes_requested"].includes(t.approvalStatus||"confirmed"))return false;
-    if(["deferred","realized","not_realized","cancelled"].includes(t.meetingStatus||"scheduled"))return false;
+    if(itemKind(t)==="event"&&["rejected","cancelled","proposed","changes_requested"].includes(t.approvalStatus||"confirmed"))return false;
+    if(itemKind(t)==="event"&&["deferred","realized","not_realized","cancelled"].includes(t.meetingStatus||"scheduled"))return false;
     return true;
   }
   function taskReminderTimes(t){
@@ -9814,7 +9814,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
   function setEditorTaskKind(kind){
     if(!["event","task"].includes(kind)||editorTaskKind===kind)return;
     commitTaskHistory();editorTaskKind=kind;
-    if(kind==="task"){editorWorkStatus=editorTaskDone?"done":"pending";editorMeetingTracked=false;editorTaskApprovalStatus="confirmed";editorTaskRequiresApproval=false;closeTaskMeetingMenu();if(!editingTaskId){const defaults=defaultNewEventTimes();if($("taskDate").value===defaults?.date&&$("taskTime").value===defaults?.start){$("taskDate").value="";$("taskEndDate").value="";$("taskTime").value="";$("taskEndTime").value=""}}}
+    if(kind==="task"){editorWorkStatus=editorTaskDone?"done":"pending";editorMeetingTracked=false;editorMeetingStatus="scheduled";editorTaskApprovalStatus="confirmed";editorTaskRequiresApproval=false;closeTaskMeetingMenu();if(!editingTaskId){const defaults=defaultNewEventTimes();if($("taskDate").value===defaults?.date&&$("taskTime").value===defaults?.start){$("taskDate").value="";$("taskEndDate").value="";$("taskTime").value="";$("taskEndTime").value=""}}}
     else{editorMeetingTracked=isSharedWorkspace();editorMeetingStatus=editorTaskDone?"realized":"scheduled";
       if(isSharedWorkspace()&&currentWorkspaceRole()==="assistant"){editorTaskApprovalStatus="proposed";editorTaskRequiresApproval=true}}
     syncTaskKindUI();syncAssistantTaskStrip();syncTaskEditorMeta();renderMeetingFollowup();commitTaskHistory();if(editingTaskId)persistOpenTask(false);
