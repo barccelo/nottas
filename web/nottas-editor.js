@@ -337,6 +337,29 @@
     ["addParagraphBtn","addChecklistBtn","addBulletBtn","addSubtaskBtn"].forEach(id=>$(id).disabled=disabled);
     drawBlocks();drawSubtasks();syncPin();renderApproval();renderMetaChips();
   }
+  function smartDocumentCategory(text){
+    const normalized=String(text||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+      .toLocaleLowerCase("es").replace(/[^a-z0-9]+/g," ");
+    if(!/\b(?:carta|cartas|documento|documentos|solicitud|solicitudes|oficio|oficios|informe|informes)\b/.test(normalized))return null;
+    return window.NottasCategories.choices(draft?.original?.workspaceId||state.workspaceId)
+      .find(c=>c.name.trim().toLocaleLowerCase("es")==="documentos")||null;
+  }
+  function detectEditorCategory(){
+    if(!draft||draft.categoryManual)return;
+    const select=$("editCategory");
+    if(select.value!=="inbox"&&select.value!==draft.categoryAutoId)return;
+    const category=smartDocumentCategory($("title").value);
+    const id=category?.id||"inbox";
+    if(select.value!==id){select.value=id;draft.categoryAutoId=id==="inbox"?"":id;renderCategoryValue();renderMetaChips()}
+  }
+  function chooseEditorCategory(id){
+    if(!draft)return;
+    draft.categoryManual=true;draft.categoryAutoId="";
+    $("editCategory").value=id;
+    const category=window.NottasCategories.find(id,draft.original?.workspaceId||state.workspaceId);
+    if(id!=="inbox"&&!$("title").value.trim())$("title").value=category.name||"";
+    renderCategoryValue();renderMetaChips();
+  }
   function hideCategoryMenu(){
     $("editCategoryMenu").classList.add("hidden");
     $("editCategoryTrigger").setAttribute("aria-expanded","false");
@@ -353,8 +376,7 @@
       choice.type="button";choice.setAttribute("role","option");choice.dataset.categoryId=c.id;
       choice.append(cats.label(c));
       choice.addEventListener("click",()=>{
-        select.value=c.id;
-        select.dispatchEvent(new Event("change",{bubbles:true}));
+        chooseEditorCategory(c.id);
         hideCategoryMenu();
         $("editCategoryTrigger").focus();
       });
@@ -379,10 +401,11 @@
     hideCategoryMenu();
     state.current=item;
     const type=item?.entityType||"note",p=item?.payload||{};
-    draft={original:item,type,itemKind:p.itemKind==="task"?"task":"event",workStatus:p.done?"done":(["pending","in_progress","waiting"].includes(p.workStatus)?p.workStatus:"pending"),blocks:sourceBlocks(p),items:type==="task"?sourceItems(p):[],pinned:!!p.pinned,approvalStatus:null,subtasksExpanded:!item||!((p.items||p.subtasks||[]).length),completedExpanded:false,advancedExpanded:false};
+    draft={categoryManual:!!p.category&&p.category!=="inbox",categoryAutoId:"",original:item,type,itemKind:p.itemKind==="task"?"task":"event",workStatus:p.done?"done":(["pending","in_progress","waiting"].includes(p.workStatus)?p.workStatus:"pending"),blocks:sourceBlocks(p),items:type==="task"?sourceItems(p):[],pinned:!!p.pinned,approvalStatus:null,subtasksExpanded:!item||!((p.items||p.subtasks||[]).length),completedExpanded:false,advancedExpanded:false};
     $("type").value=type;$("type").disabled=!!item;
     $("title").value=type==="task"?String(p.text||""):String(p.title||"");
     fillCategories(item?.workspaceId||state.workspaceId,p.category);
+    detectEditorCategory();
     $("editTags").value=(Array.isArray(p.tags)?p.tags:[]).join(", ");
     const ws=state.workspaces.find(w=>w.id===(item?.workspaceId||state.workspaceId));
     $("editorWorkspaceLabel").textContent=ws?.kind==="personal"?"Personal":ws?.name||"Oficina";
@@ -631,7 +654,7 @@
     $("editCategoryTrigger").setAttribute("aria-expanded",String(open));
     if(open)menu.querySelector(".editor-category-choice.selected")?.focus();
   });
-  $("editCategory").addEventListener("change",renderCategoryValue);
+  $("editCategory").addEventListener("change",()=>chooseEditorCategory($("editCategory").value));
   document.addEventListener("click",event=>{
     if(!event.target.closest(".editor-category-control"))hideCategoryMenu();
   });
@@ -643,6 +666,7 @@
     $("quickScheduleHint").classList.add("hidden");draft.quickSchedule=null;
   });
   $("title").addEventListener("input",()=>{
+    detectEditorCategory();
     if(draft?.type==="task"&&!draft.original)updateQuickScheduleHint();
   });
   const schedule=window.NottasSchedule;
@@ -702,7 +726,7 @@
       $("editExtraReminder").value=extra[0]??"";
     }
     if(payload.category!==undefined&&Array.from($("editCategory").options).some(o=>o.value===payload.category)){
-      $("editCategory").value=payload.category;renderCategoryValue();
+      chooseEditorCategory(payload.category);
     }
     if(payload.priority!==undefined)$("editPriority").value=payload.priority;
     if(payload.recurrence!==undefined)$("editRecurrence").value=payload.recurrence;
