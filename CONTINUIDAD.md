@@ -1,5 +1,12 @@
 # Continuidad operativa de Nottas
 
+## Android 0.27.137 — Diagnóstico y refuerzo de alertas (02/12/2026)
+
+- **Fallo reportado:** en 0.27.136 aparecen avisos pero no suenan ni vibran con las notificaciones habilitadas. Se detectó ausencia de `android.permission.VIBRATE` en el manifiesto, requisito del sistema para vibraciones de notificación.
+- **Corrección:** permiso VIBRATE incorporado. Al aparecer realmente una pantalla completa reciente de recordatorio, mensaje, respuesta o llamada, un refuerzo nativo breve intenta reproducir el tono seleccionado en su canal y la vibración configurada. Respeta la importancia del canal, permisos de notificación, modo silencio, volumen y No molestar; usa identificador/timestamp para evitar reproducirlo en aperturas tardías o duplicadas. Las notificaciones en segundo plano conservan el sistema Android como vía principal.
+- **Prueba integrada:** Ajustes → Notificaciones incorpora «Probar» para cada categoría, con información legible sobre bloqueo por canal silenciado, permisos, No molestar, volumen o ausencia de sonido/vibración. «Elegir» sigue abriendo los canales Android y preservando sonidos personalizados.
+- **Sin cambios:** sincronización FCM/WebSocket, planificación de alarmas, editor, bases de datos y aspecto general. Android 0.27.137 / versionCode 218. **Pendiente:** comprobar Actions, firma, Release para Obtainium y pruebas físicas de sonido/vibración y posibles duplicaciones en distintos dispositivos.
+
 ## Android 0.27.136 — Avisos con sonido y vibración (02/12/2026)
 
 - Los recordatorios, mensajes y respuestas de pantalla completa, llamadas, nuevas propuestas y actualizaciones de equipo crean canales Android con sonido de notificación del teléfono, vibración habilitada y patrones diferenciados. Los avisos importantes son de alta importancia; las actualizaciones ordinarias permanecen en importancia normal.

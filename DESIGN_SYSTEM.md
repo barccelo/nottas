@@ -1,5 +1,10 @@
 # Nottas Design System — 1.3 (integración transversal)
 
+## Prueba de sonido y vibración (02/12/2026)
+
+- En cada fila de Sonido y vibración colocar «Probar» junto a «Elegir» en pareja compacta; conservar `settingsRow`, fondo, tipografía y jerarquía existentes.
+- El resultado de la prueba se muestra como ayuda en texto, nunca como alerta modal ni snackbar de éxito no verificado. Las preferencias de Android siguen siendo la fuente de tono/vibración.
+
 ## Preferencias sonoras de las notificaciones (02/12/2026)
 
 - En Ajustes → Notificaciones usar filas `settingsRow`, títulos y textos secundarios existentes; acciones compactas «Elegir» sin un selector de tonos HTML duplicado.

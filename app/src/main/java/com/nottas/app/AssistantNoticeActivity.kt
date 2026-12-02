@@ -50,6 +50,13 @@ class AssistantNoticeActivity : Activity() {
         setIntent(intent)
         sending = false
         renderNotice()
+        NottasAlertAudio.playIfFresh(this, NottasAlertChannels.FULL_SCREEN, intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (noticeId.isNotBlank())
+            NottasAlertAudio.playIfFresh(this, NottasAlertChannels.FULL_SCREEN, intent)
     }
 
     private fun rounded(color: Int, radius: Int): GradientDrawable {

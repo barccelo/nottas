@@ -639,6 +639,8 @@ class ReminderReceiver : BroadcastReceiver() {
                 putExtra(ReminderActivity.EXTRA_TASK_ID, first.optString("id"))
                 putExtra(ReminderActivity.EXTRA_TASK_TEXT, first.optString("text"))
                 putExtra(ReminderActivity.EXTRA_REMINDERS_JSON, deliverable.toString())
+                putExtra(NottasAlertAudio.EXTRA_TRIGGERED_AT, System.currentTimeMillis())
+                putExtra(NottasAlertAudio.EXTRA_TOKEN, "reminder:" + triggerAlarmId)
                 addFlags(
                     Intent.FLAG_ACTIVITY_NEW_TASK or
                         Intent.FLAG_ACTIVITY_CLEAR_TOP or

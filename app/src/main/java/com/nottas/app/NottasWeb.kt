@@ -278,6 +278,9 @@ object NottasWeb {
             }
         }
 
+        @JavascriptInterface
+        fun testAlertSound(kind: String): String = NottasAlertAudio.preview(context, kind)
+
         /** Opens Android's native notification category: sound picker and vibration. */
         @JavascriptInterface
         fun openAlertSoundSettings(kind: String) {

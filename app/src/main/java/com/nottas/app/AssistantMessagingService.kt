@@ -127,6 +127,8 @@ object AssistantCallNotifier {
         ensureChannel(context)
         val intent = Intent(context, AssistantCallActivity::class.java).apply {
             putExtra(AssistantCallActivity.EXTRA_CALL_ID, callId)
+            putExtra(NottasAlertAudio.EXTRA_TRIGGERED_AT, System.currentTimeMillis())
+            putExtra(NottasAlertAudio.EXTRA_TOKEN, "call:" + callId)
             putExtra(AssistantCallActivity.EXTRA_CALLER_NAME, callerName)
             putExtra(AssistantCallActivity.EXTRA_WORKSPACE_NAME, workspaceName)
             addFlags(
@@ -193,6 +195,8 @@ object AssistantResponseNotifier {
         ensureChannel(context)
         val intent = Intent(context, AssistantResponseActivity::class.java).apply {
             putExtra(AssistantResponseActivity.EXTRA_CALL_ID, callId)
+            putExtra(NottasAlertAudio.EXTRA_TRIGGERED_AT, System.currentTimeMillis())
+            putExtra(NottasAlertAudio.EXTRA_TOKEN, "response:" + callId)
             putExtra(AssistantResponseActivity.EXTRA_FROM_NAME, fromName)
             putExtra(AssistantResponseActivity.EXTRA_RESPONSE, response)
             addFlags(
@@ -252,6 +256,8 @@ object AssistantNoticeNotifier {
         ensureChannel(context)
         val intent = Intent(context, AssistantNoticeActivity::class.java).apply {
             putExtra(AssistantNoticeActivity.EXTRA_NOTICE_ID, noticeId)
+            putExtra(NottasAlertAudio.EXTRA_TRIGGERED_AT, System.currentTimeMillis())
+            putExtra(NottasAlertAudio.EXTRA_TOKEN, "notice:" + noticeId)
             putExtra(AssistantNoticeActivity.EXTRA_FROM_NAME, fromName)
             putExtra(AssistantNoticeActivity.EXTRA_MESSAGE, message.take(280))
             putExtra(AssistantNoticeActivity.EXTRA_WORKSPACE_ID, workspaceId)

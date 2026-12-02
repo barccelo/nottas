@@ -1,5 +1,14 @@
 # Pendientes de Nottas
 
+## Avisos sin sonido/vibración — 0.27.137
+
+- [x] Declarar VIBRATE en AndroidManifest (ausente en 0.27.136).
+- [x] Refuerzo nativo para avisos recientes a pantalla completa con tono del canal, vibración y respeto a silencio/No molestar.
+- [x] Botones Probar por categoría con diagnóstico y preservación de la opción Elegir.
+- [ ] Validar compilación, firma privada y Release v0.27.137 para Obtainium.
+- [ ] Probar físicamente recordatorios, mensajes, llamadas y respuestas; revisar que no haya sonido duplicado si el sistema ya emite la alerta.
+- [ ] Validar prueba manual por canal, tono personalizado, volumen de notificaciones, vibración de Samsung, silencio, DND y categorías bloqueadas.
+
 ## Avisos sonoros y vibración — 0.27.136
 
 - [x] Canales de recordatorios, pantalla completa, llamadas, propuestas y actualizaciones con tono del sistema y vibración habilitada.

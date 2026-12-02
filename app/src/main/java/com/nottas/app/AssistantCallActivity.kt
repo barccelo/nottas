@@ -23,6 +23,12 @@ class AssistantCallActivity : Activity() {
 
     private lateinit var callId: String
 
+    override fun onResume() {
+        super.onResume()
+        if (::callId.isInitialized && callId.isNotBlank())
+            NottasAlertAudio.playIfFresh(this, NottasAlertChannels.CALLS, intent)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         callId = intent.getStringExtra(EXTRA_CALL_ID).orEmpty()

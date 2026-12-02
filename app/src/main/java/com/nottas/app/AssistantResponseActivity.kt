@@ -35,6 +35,12 @@ class AssistantResponseActivity : Activity() {
         super.onNewIntent(intent)
         setIntent(intent)
         renderResponse()
+        NottasAlertAudio.playIfFresh(this, NottasAlertChannels.FULL_SCREEN, intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        NottasAlertAudio.playIfFresh(this, NottasAlertChannels.FULL_SCREEN, intent)
     }
 
     private fun renderResponse() {

@@ -1034,8 +1034,11 @@ class ReminderActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        if (taskId.isNotBlank() && !ReminderScheduler.isTaskActive(this, taskId))
+        if (taskId.isNotBlank() && !ReminderScheduler.isTaskActive(this, taskId)) {
             finishQuietly()
+            return
+        }
+        NottasAlertAudio.playIfFresh(this, NottasAlertChannels.REMINDERS, intent)
     }
 
     private fun roundedBackground(color: Int, radius: Int): GradientDrawable =
