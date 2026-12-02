@@ -5,7 +5,7 @@
 - [x] Declarar VIBRATE en AndroidManifest (ausente en 0.27.136).
 - [x] Refuerzo nativo para avisos recientes a pantalla completa con tono del canal, vibración y respeto a silencio/No molestar.
 - [x] Botones Probar por categoría con diagnóstico y preservación de la opción Elegir.
-- [ ] Validar compilación, firma privada y Release v0.27.137 para Obtainium.
+- [x] Compilación, firma privada y Release v0.27.137 para Obtainium verificadas (Actions 46910914821, completed/success, SHA-256 d44fe2b45e7c6c555e1b41856759f31858885896735c9ea2bd08c5e5ec3a9bfd).
 - [ ] Probar físicamente recordatorios, mensajes, llamadas y respuestas; revisar que no haya sonido duplicado si el sistema ya emite la alerta.
 - [ ] Validar prueba manual por canal, tono personalizado, volumen de notificaciones, vibración de Samsung, silencio, DND y categorías bloqueadas.
 
