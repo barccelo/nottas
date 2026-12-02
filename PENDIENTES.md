@@ -5,7 +5,7 @@
 - [x] Canales de recordatorios, pantalla completa, llamadas, propuestas y actualizaciones con tono del sistema y vibración habilitada.
 - [x] Ajustes nativos de Android accesibles desde Notificaciones: seleccionar un sonido y modificar la vibración por categoría.
 - [x] Conservar los cambios de tono del usuario y evitar el repique repetido de la bandeja del director durante sincronizaciones.
-- [ ] Verificar compilación, firma privada y Release v0.27.136 para Obtainium.
+- [x] Compilación, firma privada y Release v0.27.136 para Obtainium confirmados (Actions 46903814126, completed/success, SHA-256 61af91b1e9525d381e5833e24c29b6b7034edad904dd1a1dea517782d1585902).
 - [ ] QA Android: recordatorio offline a hora exacta, sonido y vibración con pantalla bloqueada, dos avisos simultáneos, llamadas, respuestas y propuestas, permisos y silencio/No molestar.
 - [ ] Samsung: confirmar acceso al selector de tonos (si están ocultas las categorías, activar «Administrar categorías de notificaciones para cada aplicación» en ajustes del dispositivo).
 
