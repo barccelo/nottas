@@ -278,6 +278,31 @@ object NottasWeb {
             }
         }
 
+        /** Opens Android's native notification category: sound picker and vibration. */
+        @JavascriptInterface
+        fun openAlertSoundSettings(kind: String) {
+            val channelId = NottasAlertChannels.forSetting(kind) ?: return
+            mainHandler.post {
+                try {
+                    NottasAlertChannels.ensure(context, channelId)
+                    context.startActivity(Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).apply {
+                        putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                        putExtra(Settings.EXTRA_CHANNEL_ID, channelId)
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    })
+                } catch (_: Throwable) {
+                    try {
+                        context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        })
+                    } catch (_: Throwable) {
+                        // The OS notification settings may be unavailable on some devices.
+                    }
+                }
+            }
+        }
+
         @JavascriptInterface
         fun isUnlockNotificationChannelBlocked(): Boolean {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false

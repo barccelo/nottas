@@ -1,7 +1,6 @@
 package com.nottas.app
 
 import android.app.Notification
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
@@ -86,7 +85,7 @@ class AssistantMessagingService : FirebaseMessagingService() {
 }
 
 object AssistantNotification {
-    private const val CHANNEL_ID = "assistant_updates"
+    private const val CHANNEL_ID = NottasAlertChannels.UPDATES
 
     fun show(context: Context, title: String, text: String, id: Int) {
         ensureChannel(context)
@@ -116,20 +115,12 @@ object AssistantNotification {
     }
 
     private fun ensureChannel(context: Context) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val manager = context.getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(
-            NotificationChannel(
-                CHANNEL_ID,
-                "Asistente · Actualizaciones",
-                NotificationManager.IMPORTANCE_DEFAULT
-            ).apply { description = "Cambios y respuestas del espacio compartido de Nottas." }
-        )
+        NottasAlertChannels.ensure(context, CHANNEL_ID)
     }
 }
 
 object AssistantCallNotifier {
-    const val CHANNEL_ID = "assistant_calls"
+    const val CHANNEL_ID = NottasAlertChannels.CALLS
 
     fun show(context: Context, callId: String, callerName: String, workspaceName: String) {
         if (callId.isBlank()) return
@@ -177,19 +168,7 @@ object AssistantCallNotifier {
     }
 
     private fun ensureChannel(context: Context) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val manager = context.getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(
-            NotificationChannel(
-                CHANNEL_ID,
-                "Asistente · Llamadas",
-                NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = "Llamadas urgentes entre jefe y asistente."
-                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-                setShowBadge(true)
-            }
-        )
+        NottasAlertChannels.ensure(context, CHANNEL_ID)
     }
 }
 
@@ -199,7 +178,7 @@ object AssistantCallNotifier {
  * or full-screen intents on this device.
  */
 object AssistantResponseNotifier {
-    private const val CHANNEL_ID = "assistant_responses_v1"
+    private const val CHANNEL_ID = NottasAlertChannels.FULL_SCREEN
 
     fun notificationId(callId: String): Int = ("call_response_" + callId).hashCode()
 
@@ -255,17 +234,7 @@ object AssistantResponseNotifier {
     }
 
     private fun ensureChannel(context: Context) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val manager = context.getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(
-            NotificationChannel(
-                CHANNEL_ID, "Asistente · Respuestas", NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = "Respuestas a las llamadas del jefe, con vista de pantalla completa."
-                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-                setShowBadge(true)
-            }
-        )
+        NottasAlertChannels.ensure(context, CHANNEL_ID)
     }
 }
 
@@ -274,7 +243,7 @@ object AssistantResponseNotifier {
  * Android may restrict background full-screen intents for ordinary messages.
  */
 object AssistantNoticeNotifier {
-    private const val CHANNEL_ID = "assistant_notices_v1"
+    private const val CHANNEL_ID = NottasAlertChannels.FULL_SCREEN
 
     fun notificationId(noticeId: String): Int = ("assistant_notice_" + noticeId).hashCode()
 
@@ -326,15 +295,6 @@ object AssistantNoticeNotifier {
     }
 
     private fun ensureChannel(context: Context) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        context.getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(
-                CHANNEL_ID, "Asistente · Mensajes", NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = "Avisos entre jefe y asistente, con respuestas desde pantalla completa."
-                lockscreenVisibility = Notification.VISIBILITY_PRIVATE
-                setShowBadge(true)
-            }
-        )
+        NottasAlertChannels.ensure(context, CHANNEL_ID)
     }
 }

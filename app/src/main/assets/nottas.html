@@ -3235,6 +3235,18 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     </section>
     <section class="settingsScreen hidden" data-settings-page="alerts" aria-label="Notificaciones y recordatorios">
 
+      <div id="androidAlertSoundSettings" class="hidden">
+        <div class="sectionTitle">Sonido y vibración</div>
+        <div class="settingsGroup">
+          <div class="settingsRow"><div class="left"><div class="title">Recordatorios</div><div class="desc">Alertas programadas de tareas y eventos.</div></div><button type="button" data-alert-sound="reminders">Elegir</button></div>
+          <div class="settingsRow"><div class="left"><div class="title">Avisos en pantalla completa</div><div class="desc">Mensajes y respuestas del equipo.</div></div><button type="button" data-alert-sound="fullscreen">Elegir</button></div>
+          <div class="settingsRow"><div class="left"><div class="title">Llamadas</div><div class="desc">Avisos del director y asistente.</div></div><button type="button" data-alert-sound="calls">Elegir</button></div>
+          <div class="settingsRow"><div class="left"><div class="title">Asuntos pendientes</div><div class="desc">Nuevas propuestas; sin repetir sonidos al sincronizar.</div></div><button type="button" data-alert-sound="proposals">Elegir</button></div>
+          <div class="settingsRow"><div class="left"><div class="title">Actualizaciones del equipo</div><div class="desc">Cambios recibidos en segundo plano.</div></div><button type="button" data-alert-sound="updates">Elegir</button></div>
+        </div>
+        <div class="assistantSectionHint">Se abrirán los ajustes de Android para escoger el sonido y la vibración de cada categoría. Respeta los modos Silencio y No molestar del teléfono.</div>
+      </div>
+
       <div class="sectionTitle">Recordatorios predeterminados</div>
     <div class="settingsGroup">
       <div class="settingsRow"><div class="left"><div class="title">A la hora del evento</div></div><label class="iosSwitch"><input type="checkbox" data-default-reminder="0"><span aria-hidden="true"></span></label></div>
@@ -12118,6 +12130,13 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
   if(window.NottasNative&&NottasNative.isNativeApp&&NottasNative.isNativeApp()){
     const sec=$("androidSettings"),wake=$("wakeEnabled");
     sec.classList.remove("hidden");
+    const alertSoundSettings=$("androidAlertSoundSettings");
+    if(alertSoundSettings&&NottasNative.openAlertSoundSettings){
+      alertSoundSettings.classList.remove("hidden");
+      alertSoundSettings.querySelectorAll("[data-alert-sound]").forEach(button=>
+        button.addEventListener("click",()=>NottasNative.openAlertSoundSettings(button.dataset.alertSound))
+      );
+    }
     wake.checked=!!NottasNative.isWakeEnabled();refreshWakeControlUI();
     wake.addEventListener("change",()=>{NottasNative.setWakeEnabled(wake.checked);refreshWakeControlUI()});
     const unlockBtn=$("unlockNotificationBtn"),unlockDesc=$("unlockNotificationDesc");

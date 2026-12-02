@@ -1,5 +1,12 @@
 # Estado actual de Nottas
 
+## Android 0.27.136 — Avisos con sonido y vibración (02/12/2026)
+
+- Los recordatorios, mensajes y respuestas de pantalla completa, llamadas, nuevas propuestas y actualizaciones de equipo crean canales Android con sonido de notificación del teléfono, vibración habilitada y patrones diferenciados. Los avisos importantes son de alta importancia; las actualizaciones ordinarias permanecen en importancia normal.
+- En **Ajustes → Notificaciones**, cinco filas «Elegir» abren la configuración nativa de cada categoría para escoger un tono instalado y modificar vibración sin duplicar controles propios. Una vez creado el canal, Nottas no sobreescribe las elecciones de Android. Se usan IDs nuevos para garantizar valores iniciales en instalaciones anteriores.
+- La bandeja persistente del director conserva `setOnlyAlertOnce` en la reconciliación; un push de propuesta nueva puede alertar y no se repite sonido en cada sincronización. Respetar silencio, No molestar, volumen y permisos del sistema.
+- **Código:** Android 0.27.136, versionCode 217. **Por verificar:** compilación, firma y APK de GitHub Releases/Obtainium; sonido/vibración en equipo real, con pantalla bloqueada, y selección de tonos en Samsung/otros Android. Sin cambios en D1, FCM, WebSocket ni programación de alarmas.
+
 ## Android 0.27.135 — Categorías inteligentes y bandeja «Pendientes» (30/11/2026)
 
 - **Detección de Documentos:** reconocimiento por palabras completas (carta(s), documento(s), oficio(s), solicitud(es), informe(s)) en título del editor y captura rápida; asignación automática de la categoría existente «Documentos» del espacio actual. Respeta categorías escogidas manualmente, no altera títulos y evita coincidencias parciales. Si se elimina la palabra, una sugerencia automática puede revertirse a «Sin categoría».

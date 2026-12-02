@@ -2,7 +2,6 @@ package com.nottas.app
 
 import android.app.AlarmManager
 import android.app.Notification
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -21,7 +20,7 @@ object ReminderScheduler {
     private const val KEY_ITEMS = "items"
     private const val KEY_ACTIVE = "active_tasks"
     private const val KEY_NOTIFIED = "notified_task_ids"
-    private const val CHANNEL_ID = "nottas_reminders"
+    private const val CHANNEL_ID = NottasAlertChannels.REMINDERS
     const val ACTION_REMINDER = "com.nottas.app.ACTION_TASK_REMINDER"
 
     // Reject outdated alarms at the same policy boundary as the WebView.
@@ -527,17 +526,7 @@ object ReminderScheduler {
     }
 
     fun ensureChannel(context: Context) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val manager = context.getSystemService(NotificationManager::class.java)
-        val channel = NotificationChannel(
-            CHANNEL_ID,
-            "Recordatorios",
-            NotificationManager.IMPORTANCE_HIGH
-        ).apply {
-            description = "Avisos de tareas programadas en Nottas."
-            setShowBadge(true)
-        }
-        manager.createNotificationChannel(channel)
+        NottasAlertChannels.ensure(context, CHANNEL_ID)
     }
 
     fun channelId(): String = CHANNEL_ID

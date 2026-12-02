@@ -2,7 +2,6 @@ package com.nottas.app
 
 import android.Manifest
 import android.app.Notification
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
@@ -15,7 +14,7 @@ import android.os.Build
  * The queue stays in D1; this Android notification is only its status indicator.
  */
 object DirectorProposalNotifier {
-    private const val CHANNEL_ID = "director_proposals_v1"
+    private const val CHANNEL_ID = NottasAlertChannels.PROPOSALS
     private const val NOTIFICATION_ID = 340923
 
     fun sync(context: Context, pendingCount: Int) {
@@ -62,8 +61,8 @@ object DirectorProposalNotifier {
             .setContentIntent(pending)
             .setCategory(Notification.CATEGORY_STATUS)
             .setVisibility(Notification.VISIBILITY_PRIVATE)
-            .setPriority(Notification.PRIORITY_DEFAULT)
-            .setOnlyAlertOnce(true)
+            .setPriority(if (count >= 0) Notification.PRIORITY_DEFAULT else Notification.PRIORITY_HIGH)
+            .setOnlyAlertOnce(count >= 0)
             .setOngoing(true)
             .setAutoCancel(false)
             .build()
@@ -76,17 +75,6 @@ object DirectorProposalNotifier {
     }
 
     private fun ensureChannel(context: Context) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        context.getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(
-                CHANNEL_ID,
-                "Dirección · Seguimiento de agenda",
-                NotificationManager.IMPORTANCE_DEFAULT
-            ).apply {
-                description = "Estado persistente de propuestas y reuniones que necesitan seguimiento."
-                lockscreenVisibility = Notification.VISIBILITY_PRIVATE
-                setShowBadge(true)
-            }
-        )
+        NottasAlertChannels.ensure(context, CHANNEL_ID)
     }
 }

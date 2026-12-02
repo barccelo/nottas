@@ -1,5 +1,11 @@
 # Nottas Design System — 1.3 (integración transversal)
 
+## Preferencias sonoras de las notificaciones (02/12/2026)
+
+- En Ajustes → Notificaciones usar filas `settingsRow`, títulos y textos secundarios existentes; acciones compactas «Elegir» sin un selector de tonos HTML duplicado.
+- Abrir la categoría oficial de Android para sonido y vibración de Recordatorios, Pantalla completa, Llamadas, Asuntos pendientes y Actualizaciones. Respeta los ajustes del dispositivo y no cambiar identidades ni superficies.
+- El aviso de seguimiento persistente no debe volver a sonar durante cada actualización de contador.
+
 ## Categorías inteligentes y bandeja del director (30/11/2026)
 
 - La detección automática se basa en palabras completas y nunca reemplaza una elección manual. La categoría Documentos conserva su icono vectorial.

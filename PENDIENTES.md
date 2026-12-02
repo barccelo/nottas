@@ -1,5 +1,14 @@
 # Pendientes de Nottas
 
+## Avisos sonoros y vibración — 0.27.136
+
+- [x] Canales de recordatorios, pantalla completa, llamadas, propuestas y actualizaciones con tono del sistema y vibración habilitada.
+- [x] Ajustes nativos de Android accesibles desde Notificaciones: seleccionar un sonido y modificar la vibración por categoría.
+- [x] Conservar los cambios de tono del usuario y evitar el repique repetido de la bandeja del director durante sincronizaciones.
+- [ ] Verificar compilación, firma privada y Release v0.27.136 para Obtainium.
+- [ ] QA Android: recordatorio offline a hora exacta, sonido y vibración con pantalla bloqueada, dos avisos simultáneos, llamadas, respuestas y propuestas, permisos y silencio/No molestar.
+- [ ] Samsung: confirmar acceso al selector de tonos (si están ocultas las categorías, activar «Administrar categorías de notificaciones para cada aplicación» en ajustes del dispositivo).
+
 ## Seguimiento de 0.27.135 — categorías inteligentes y Pendientes
 
 - [x] Palabras «carta», «documento», «solicitud», «oficio», «informe» y plurales reconocidas en editor y captura rápida.
