@@ -78,7 +78,8 @@ class AssistantNoticeActivity : Activity() {
         workspaceId = intent.getStringExtra(EXTRA_WORKSPACE_ID).orEmpty()
         if (noticeId.isBlank()) { finish(); return }
         val preview = intent.getStringExtra(EXTRA_MESSAGE).orEmpty().take(280)
-        val message = intent.getStringExtra(EXTRA_RICH_MESSAGE).orEmpty().ifBlank { preview }.take(280)
+        val richMessage = intent.getStringExtra(EXTRA_RICH_MESSAGE).orEmpty()
+        val message = richMessage.ifBlank { preview }.take(280)
         val fromRole = intent.getStringExtra(EXTRA_FROM_ROLE).orEmpty()
         if (message.isBlank()) { finish(); return }
         val canReply = workspaceId.isNotBlank()
@@ -151,7 +152,7 @@ class AssistantNoticeActivity : Activity() {
             setPadding(dp(2), dp(18), dp(2), dp(18))
         }
         messageArea.addView(TextView(this).apply {
-            text = linkableMessage(message)
+            text = linkableMessage(message, richMessage.isBlank())
             textSize = when {
                 message.length > 150 -> 23f
                 message.length > 70 -> 27f
@@ -282,7 +283,7 @@ class AssistantNoticeActivity : Activity() {
         if(canReply)AssistantPush.markNoticeRead(applicationContext,workspaceId,noticeId)
     }
 
-    private fun linkableMessage(body: String): CharSequence {
+    private fun linkableMessage(body: String, previewOnly: Boolean): CharSequence {
         // The Worker stores stable references: [[task:ID|Title]] / [[note:ID|Title]].
         // Never navigate by title: repeated or renamed titles are not identifiers.
         val pattern = Regex("""\[\[(task|note):([A-Za-z0-9._-]{1,120})\|([^\]\r\n]{1,80})\]\]""")
@@ -305,7 +306,7 @@ class AssistantNoticeActivity : Activity() {
         }
         // Older push payloads contained only a plain @title preview.
         // Resolve its stable reference through the exact notice ID on the server.
-        if (workspaceId.isBlank()) return body
+        if (workspaceId.isBlank() || !previewOnly) return body
         val legacy = Regex("""@[^@\r\n]{2,120}""").findAll(body).toList()
         if (legacy.isEmpty()) return body
         val result = SpannableStringBuilder(body)

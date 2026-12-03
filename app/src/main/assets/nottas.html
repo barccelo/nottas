@@ -4792,7 +4792,9 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
       }
       const ws=state.workspaces.find(w=>w.id===request.workspaceId);
       if(!ws||ws.kind!=="assistant"||!assistantWorkspaceAuthorized(ws)){
-        showToast("No tienes acceso a este elemento");return;
+        showToast("No tienes acceso a este elemento");
+        native.clearAssistantReference?.(request.workspaceId,request.kind||"",request.id||"",request.noticeId||"");
+        return;
       }
       let kind=request.kind,id=request.id;
       if(!kind){
@@ -4812,9 +4814,8 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
           return;
         }
       }
-      if(await openAssistantReference(kind,id,ws.id,true)){
-        native.clearAssistantReference?.(request.workspaceId,request.kind||"",request.id||"",request.noticeId||"");
-      }
+      await openAssistantReference(kind,id,ws.id,true);
+      native.clearAssistantReference?.(request.workspaceId,request.kind||"",request.id||"",request.noticeId||"");
     }catch(_){showToast("No se pudo abrir la referencia. Revisa la conexión.")}
     finally{assistantNativeReferenceBusy=false}
   }
