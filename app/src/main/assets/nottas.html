@@ -4070,12 +4070,13 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     const convert=root=>{
       [...root.children].forEach(convert);
       if(root===wrapper||!blocks.has(root.tagName))return;
-      const parent=root.parentNode,after=root.nextSibling;
+      const parent=root.parentNode,after=root.nextSibling,previous=root.previousSibling;
       const hadChildren=!!root.firstChild,frag=document.createDocumentFragment();
       while(root.firstChild)frag.appendChild(root.firstChild);
       if(!hadChildren)frag.appendChild(document.createElement("br"));
       parent.replaceChild(frag,root);
-      if(after&&(!root.previousSibling||root.previousSibling.nodeName!=="BR"))parent.insertBefore(document.createElement("br"),after);
+      // A BR belongs between two native paragraphs, not at either edge.
+      if(after&&previous?.nodeName!=="BR")parent.insertBefore(document.createElement("br"),after);
     };
     [...wrapper.children].forEach(convert);
     return sanitizeInlineHtml(wrapper.innerHTML);
@@ -8979,7 +8980,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
       check.addEventListener("change",()=>{commitTaskHistory();setTaskNodeDone(node,check.checked);syncTaskTreeDone(editorSubtasks);sortCompletedTaskItems(editorSubtasks);renderEditorSubtasks();commitTaskHistory()});
       input.contentEditable=taskCopyMode?"false":"true";
       input.addEventListener("focus",rememberRichSelection);input.addEventListener("keyup",rememberRichSelection);input.addEventListener("pointerup",rememberRichSelection);
-      input.addEventListener("input",()=>{node.html=sanitizeInlineHtml(input.innerHTML);node.text=inlineHtmlToText(node.html).slice(0,500);rememberRichSelection();scheduleTaskHistory()});
+      input.addEventListener("input",()=>{node.html=editableInlineHtml(input);node.text=inlineHtmlToText(node.html).slice(0,500);rememberRichSelection();scheduleTaskHistory()});
       input.addEventListener("keydown",e=>{if(e.key==="Tab"&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();const changed=hierarchySwipeIndent("task-items",node.id,e.shiftKey?-1:1);if(changed)requestAnimationFrame(()=>focusEditorSubtask(node.id));return}if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();commitTaskHistory();const loc=treeArrayForPath(editorSubtasks,path);if(!loc)return;loc.arr.splice(loc.index+1,0,{id:makeId("s"),text:"",html:"",done:false,children:[]});renderEditorSubtasks();commitTaskHistory();const target=$("subtasksEditor").querySelector('[data-task-path="'+(path.includes(".")?path.slice(0,path.lastIndexOf(".")+1):"")+(loc.index+1)+'"] .subtaskEditorInput');setTimeout(()=>target?.focus(),20)}});
       grip.addEventListener("click",()=>{if(Date.now()<suppressClickUntil)return;showHierarchyPanel("task-items",path)});
       installTaskGripGestures(grip,node.id);
@@ -9142,7 +9143,8 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     const visit=(container,prefix)=>{
       let index=0,number=0;
       [...container.children].filter(el=>el.matches?.(".noteBlockNode")).forEach(row=>{
-        const path=prefix?prefix+"."+index:String(index++),block=findNoteBlockById(blocksForScope(scope),row.dataset.hierarchyId);
+        const path=prefix?prefix+"."+index:String(index);index++;
+        const block=findNoteBlockById(blocksForScope(scope),row.dataset.hierarchyId);
         row.dataset.notePath=path;
         if(!block)return;
         const type=NOTE_BLOCK_TYPES.has(block.type)?block.type:"paragraph";
@@ -9443,7 +9445,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
   function findTaskItemById(nodes,id){for(const n of nodes||[]){if(n.id===id)return n;const found=findTaskItemById(n.children||[],id);if(found)return found}return null}
   function syncRichTargetModel(target){
     if(!target)return;
-    const htmlValue=sanitizeInlineHtml(target.innerHTML),plain=inlineHtmlToText(htmlValue),kind=target.dataset.richKind||"";
+    const htmlValue=editableInlineHtml(target),plain=inlineHtmlToText(htmlValue),kind=target.dataset.richKind||"";
     if(kind==="task-title"||kind==="note-title")return;
     if(kind==="subtask"){
       const item=findTaskItemById(editorSubtasks,target.dataset.taskId||"");
@@ -9498,7 +9500,8 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
   function applyRichCommand(command,scopeHint=null){
     const scope=scopeHint||activeRichScope;
     if(!scope||!savedRichRange||savedRichScope!==scope){showToast("Coloca el cursor o selecciona texto");return}
-    const target=richTargetFromNode(savedRichRange.commonAncestorContainer);
+    const target=richTargetFromNode(savedRichRange.commonAncestorContainer)||
+      richTargetFromNode(savedRichRange.startContainer)||richTargetFromNode(savedRichRange.endContainer);
     if(!target||richScopeForTarget(target)!==scope){showToast("Coloca el cursor o selecciona texto");return}
     if(scope==="task")commitTaskHistory();else commitNoteHistory();
     const sharedHost=target.closest(".noteBlocksEditor[contenteditable=true]");
