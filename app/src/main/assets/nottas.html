@@ -4070,13 +4070,14 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     const convert=root=>{
       [...root.children].forEach(convert);
       if(root===wrapper||!blocks.has(root.tagName))return;
-      const parent=root.parentNode,after=root.nextSibling,previous=root.previousSibling;
+      const parent=root.parentNode,after=root.nextSibling;
       const hadChildren=!!root.firstChild,frag=document.createDocumentFragment();
       while(root.firstChild)frag.appendChild(root.firstChild);
       if(!hadChildren)frag.appendChild(document.createElement("br"));
       parent.replaceChild(frag,root);
-      // A BR belongs between two native paragraphs, not at either edge.
-      if(after&&previous?.nodeName!=="BR")parent.insertBefore(document.createElement("br"),after);
+      // Browser-generated paragraph placeholders often end in BR already.
+      // Avoid inserting a second separator and creating phantom blank lines.
+      if(after&&after.previousSibling?.nodeName!=="BR")parent.insertBefore(document.createElement("br"),after);
     };
     [...wrapper.children].forEach(convert);
     return sanitizeInlineHtml(wrapper.innerHTML);
