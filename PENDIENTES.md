@@ -5,7 +5,7 @@
 - [x] Conservar token de referencia original en FCM sin alterar el texto de la vista previa.
 - [x] Renderizar `@Título` como vínculo nativo de tarea/nota y abrir el elemento por ID con comprobación de autorización.
 - [x] Ruta de recuperación para push antiguo que solo dispone de vista previa y noticeId.
-- [ ] Verificar deploy Worker, compilación/firma Android y Release de Obtainium.
+- [x] Deploy Worker verificado (Actions 47140518211 completed/success), compilación y firma privada Android verificadas (Actions 47140518331 completed/success) y Release v0.27.138 publicado para Obtainium (SHA-256 8aed99548f9ba629745d7ccb64be7f8cc4c68f7a219b19a99bdf098e599ff4be).
 - [ ] QA físico: una o varias menciones, apertura desde pantalla bloqueada, sin conexión, elementos borrados, permisos de espacio y volver al editor.
 - [ ] Comprobar que botón Responder y mensajes sin menciones permanecen intactos.
 
