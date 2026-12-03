@@ -7,7 +7,7 @@
 - [x] Conservar el caret al borrar, evitar borrar la primera línea vacía y dejar de generar segunda lista vacía al escribir «1.» + Enter.
 - [x] Preservar saltos de línea insertados por WebView y pegar; no eliminar párrafos intermedios vacíos al almacenar.
 - [x] Aplicar en notas y descripción de tareas/eventos sin migraciones de datos; mantener casillas y subtareas independientes.
-- [ ] Verificar JavaScript, APK firmada GitHub Actions y Release 0.27.142 para Obtainium.
+- [x] Validación JavaScript, Gradle, firma privada y Release v0.27.142 para Obtainium verificados (Actions 47202424107 completed/success, SHA-256 b6a8ea2c665472ab4d5d5687f13b1c515713f1bca3372c2de96be912c0306497).
 - [ ] QA físico en Gboard: Enter/Retroceso en primera, media y última línea; «1. », «1.»+Enter, «- », casilla, salir de lista, borrar hasta quedar vacío.
 - [ ] QA físico: selección libre entre distintos renglones, copiar/cortar/pegar, reemplazar selección, formato enriquecido, portapapeles, textos largos, cursor y scroll.
 - [ ] QA datos: notas antiguas con jerarquías/casillas, enlaces, huecos, historial Undo/Redo, colaboración y sincronización Android/Web.

@@ -5,8 +5,12 @@
 El objetivo es una escritura continua similar a Google Keep: una superficie editable para notas y descripciones, selección manual con tiradores de Android, formato por selección, Enter para salto, Retroceso para unir y listas continuables. Keep también tiene un tipo de nota con checkboxes independientes, reordenables e indentables; estas no implican que su editor de texto sea internamente un único nodo HTML.
 
 Documentación oficial:
-- https://support.google.com/keep/answer/2888246?co=GENIE.Platform%3DAndroid&hl=en-gb
-- https://support.google.com/keep/answer/6395451?co=GENIE.Platform%3DAndroid
+- Google Keep: https://support.google.com/keep/answer/2888246?co=GENIE.Platform%3DAndroid&hl=en-gb
+- Google Keep, checklists independientes: https://support.google.com/keep/answer/6395451?co=GENIE.Platform%3DAndroid
+- Google Docs Android, selección ampliable y listas: https://support.google.com/docs/answer/3300615?co=GENIE.Platform%3DAndroid
+- Samsung Notes, modo texto y viñetas/numeración: https://www.samsung.com/us/support/answer/ANS10001469/
+
+Publicación de la implementación: Android 0.27.142, versionCode 223, Actions 47202424107 completed/success, Release v0.27.142 firmado. Validación táctil en teléfono físico pendiente.
 
 ## Fuente de verdad e invariantes
 
