@@ -4077,7 +4077,9 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
       parent.replaceChild(frag,root);
       // Browser-generated paragraph placeholders often end in BR already.
       // Avoid inserting a second separator and creating phantom blank lines.
-      if(after&&after.previousSibling?.nodeName!=="BR")parent.insertBefore(document.createElement("br"),after);
+      if(after&&after.nodeName!=="BR"&&after.previousSibling?.nodeName!=="BR"){
+        parent.insertBefore(document.createElement("br"),after);
+      }
     };
     [...wrapper.children].forEach(convert);
     return sanitizeInlineHtml(wrapper.innerHTML);
