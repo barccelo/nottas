@@ -6,7 +6,7 @@
 - [x] Detectar «1.» y «-» también sin espacio, y espacios no separables de Gboard.
 - [x] Quitar acción «Todo»; eliminar controles embebidos que interrumpen la selección nativa entre párrafos.
 - [x] Conservar organización por bloque desde Opciones, sin interferir con selección táctil.
-- [ ] Confirmar validación JavaScript, APK firmada en Release v0.27.140 y actualización en Obtainium.
+- [x] Validación JavaScript, compilación Gradle, firma privada y Release v0.27.140 verificados para Obtainium (Actions 47170252834 completed/success; SHA-256 da0d7b3ebe43c05de60c78ea15058b0fc14e76561d6bda7f5c74c772231093be).
 - [ ] Validar físicamente en Gboard: Enter título→cuerpo, «1.»+Enter, «1. »+texto, «-»+Enter, repetir y finalizar lista.
 - [ ] Validar físicamente selección con dedo de varias líneas y párrafos, copiar, pegar, formato, casillas, subtareas, deshacer y notas anteriores.
 
