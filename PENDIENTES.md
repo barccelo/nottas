@@ -1,5 +1,13 @@
 # Pendientes de Nottas
 
+## Inicio: fecha/hora sin tarjeta ni selector nativo — v0.27.141
+
+- [x] Identificar ruta real en vídeo (clic en metadato de tarjeta del Inicio, no en captura rápida).
+- [x] Sustituir formulario intermedio y `input type=date/time` por calendario y rueda flotantes de Nottas.
+- [x] Mantener `commitCardMetaSchedule`, opciones Hoy/Mañana/Sin fecha/Sin hora y soporte mes/día/año.
+- [ ] Verificar workflow Android, firma APK y Release v0.27.141 en Obtainium.
+- [ ] Prueba física en teléfono: calendario desde Inicio, selección de fecha; popup de hora y rueda; modo oscuro; fecha de fin/duración y recordatorios tras cambios.
+
 ## Corrección de edición libre — 0.27.140
 
 - [x] Arreglar Enter desde título moviendo selección/foco al cuerpo continuo en Android.

@@ -1,5 +1,12 @@
 # Nottas Design System — 1.3 (integración transversal)
 
+## Selectores desde Inicio (03/12/2026)
+
+- Al tocar fecha u hora en los metadatos de una tarjeta de la pestaña Inicio, abrir **directamente** el mismo calendario/rueda interna de eventos y tareas; no interponer un panel inferior «Editar sin abrir la tarjeta», ni inputs date/time del sistema Android.
+- Para metadatos desde Inicio, el selector se presenta en un popup compacto, flotante, con `taskInlineCalendarGrid`, `taskInlineWheel`, `taskInlineDateWheel`, tipografía y color propios. Calendario guarda con un toque en el día; hora guarda con Listo.
+- Las otras ediciones rápidas (categoría, estado, responsable, recordatorios) siguen utilizando la bandeja actual. Conservar su modelo y sincronización.
+- No reproducir la apariencia de la ventana nativa de fecha/hora. Respetar modo claro y oscuro, cierre por toque exterior y Atrás.
+
 ## Selección libre y listas automáticas (03/12/2026)
 
 - No incluir botón «Todo»: la selección de texto debe efectuarse de forma nativa con tiradores táctiles de Android, ratón, teclado y menú del sistema.

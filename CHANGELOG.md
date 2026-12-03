@@ -1,5 +1,12 @@
 # Historial de cambios de Nottas
 
+## Android 0.27.141 — Fecha y hora directas desde Inicio (03/12/2026)
+
+- **Comparación de dos videos:** el atajo de la tarjeta en Inicio abría primero «Editar sin abrir la tarjeta» y después los selectores nativos blancos de Android (`<input type="date/time">`). El selector correcto ya existe en eventos/tareas: calendario mensual oscuro/claro de Nottas y dos ruedas 24 h/minutos. Ruta afectada: `openCardMeta(task,"date"|"time")`, no captura rápida.
+- **Corrección:** conservar `openCardMeta` como fuente de contexto y guardado, pero abrir directamente `#cardMetaOverlay.schedulePicker` centrado, compacto, con el calendario `taskInlineCalendarGrid` y la rueda `taskInlineWheel` de la misma identidad visual; **sin formulario intermedio ni selectores nativos**. Calendario ofrece mes anterior/siguiente, cambio de mes/día/año, Hoy, Mañana, Sin fecha; seleccionar un día guarda inmediatamente. Hora muestra ruedas desplazables y botón Listo/Sin hora, guardando al confirmar.
+- **Integridad:** `commitCardMetaSchedule` se reutiliza sin cambiar desplazamiento de fechas múltiples, duración del evento, recordatorios, revisión, sincronización ni guardado local-first. Los formularios de categoría, estado, responsable y recordatorio continúan como estaban. Respetar modo oscuro/claro y botón Atrás.
+- **Estado:** Android 0.27.141, versionCode 222. Cambios en `main`; **pendiente** confirmar JavaScript, APK firmada en Release/Obtainium y prueba física de toque, rueda y calendario.
+
 ## Android 0.27.140 — Corrección de Enter, listas y selección nativa (03/12/2026)
 
 - **Corrección a la 0.27.139, validada mediante video de uso:** la rueda de numeración no se activaba al escribir `1.` seguido de Enter y el botón «Todo» no resolvía la selección táctil. La versión anterior dependía del tipo de evento `inputType` y de un espacio final, variables en Gboard.

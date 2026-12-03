@@ -1416,6 +1416,36 @@ html[data-theme="dark"] .categoryIconOption[aria-pressed="true"]{border-color:#6
 .taskMetaAction .categoryDisplayIcon .nsIcon{color:inherit;stroke:currentColor}
 .taskMetaStatusAction .metaTag{margin:0}
 #cardMetaOverlay{z-index:85}
+
+/* Home metadata: open the exact calendar/wheel visual language in one floating
+   popover. Other categories/statuses keep the existing bottom sheet. */
+#cardMetaOverlay.schedulePicker{align-items:center;padding:16px;box-sizing:border-box;background:rgba(0,0,0,.32)}
+#cardMetaOverlay.schedulePicker .cardMetaSheet{
+  width:min(402px,100%);max-height:calc(var(--vv-height,100vh) - 32px);
+  border-radius:20px;padding:13px 15px 15px;box-shadow:none;
+  box-sizing:border-box;overflow-y:auto
+}
+#cardMetaOverlay.schedulePicker .cardMetaCaption{display:none}
+#cardMetaOverlay.schedulePicker .cardMetaTop{align-items:center;margin-bottom:4px}
+#cardMetaOverlay.schedulePicker .cardMetaTop h2{font-size:15px;font-weight:650;margin:0}
+#cardMetaOverlay.schedulePicker .cardMetaPanel{gap:0;overflow:visible}
+#cardMetaOverlay.schedulePicker .taskInlinePanelHead{grid-template-columns:44px minmax(0,1fr) 44px;min-height:44px;align-items:center}
+#cardMetaOverlay.schedulePicker .taskInlineMiniBtn{display:grid;place-items:center;width:44px;height:44px;background:transparent;color:inherit;border:0;border-radius:50%;padding:10px}
+#cardMetaOverlay.schedulePicker .taskInlineMiniBtn svg{height:20px;width:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#cardMetaOverlay.schedulePicker .taskInlineMonthHeader{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;width:100%;padding:4px;border:0;background:transparent;border-radius:10px;color:inherit;font-size:14px;font-weight:650;white-space:nowrap}
+#cardMetaOverlay.schedulePicker .taskInlineMonthHeader svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8}
+#cardMetaOverlay.schedulePicker .taskInlineMonthHeader[aria-expanded="true"] svg{transform:rotate(180deg)}
+#cardMetaOverlay.schedulePicker .taskInlineCalendarGrid button{font-size:12px}
+#cardMetaOverlay.schedulePicker .taskInlineCalendarGrid button.selected{border-radius:50%}
+#cardMetaOverlay.schedulePicker .taskInlineWheelSelection{background:transparent!important}
+#cardMetaOverlay.schedulePicker .taskInlineWheelItem{color:var(--ns-picker-subtle,#c0c0c6);font-weight:420}
+#cardMetaOverlay.schedulePicker .taskInlineWheelItem.selected{font-size:26px;font-weight:680;color:#1d1d1f}
+html[data-theme="dark"] #cardMetaOverlay.schedulePicker .taskInlineWheelItem.selected{color:#f5f5f7}
+#cardMetaOverlay.schedulePicker .taskInlineQuickRow{margin-top:7px}
+#cardMetaOverlay.schedulePicker .taskInlineQuickRow button{min-height:34px}
+#cardMetaOverlay.schedulePicker #cardMetaTimeApply{margin-left:auto;background:#1677ff;color:#fff}
+html[data-theme="dark"] #cardMetaOverlay.schedulePicker .cardMetaSheet{background:#161618}
+
 #cardMetaOverlay .cardMetaSheet{width:min(540px,100%);max-height:min(73vh,calc(var(--vv-height,100vh) - 18px));display:flex;flex-direction:column;overflow:hidden;border-radius:22px 22px 0 0;padding:18px 15px calc(18px + env(safe-area-inset-bottom));background:#f5f5f7}
 .cardMetaTop{flex:none;display:flex;align-items:start;justify-content:space-between;gap:15px;margin-bottom:14px}
 .cardMetaCaption{font-size:11px;letter-spacing:.03em;color:#8e8e93}
@@ -3665,15 +3695,41 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
       <div id="cardMetaCategoryGrid" class="cardMetaCategoryGrid"></div>
       <button id="cardMetaNewCategory" class="cardMetaSecondary" type="button">+ Nueva categoría</button>
     </div>
+    <!-- The home-card shortcut opens the same Nottas inline calendar/wheel language
+         used in the task editor; never use Android native date/time inputs here. -->
     <div id="cardMetaDate" class="cardMetaPanel hidden">
-      <label for="cardMetaDateInput">Fecha</label>
-      <input id="cardMetaDateInput" class="cardMetaInput" type="date">
-      <div class="cardMetaActions"><button id="cardMetaDateClear" class="cardMetaSecondary" type="button">Sin fecha</button><button id="cardMetaDateSave" class="cardMetaPrimary" type="button">Guardar fecha</button></div>
+      <div class="taskInlineDateHint">Selecciona el día</div>
+      <div class="taskInlinePanelHead">
+        <button id="cardMetaMonthPrev" class="taskInlineMiniBtn" type="button" aria-label="Mes anterior"><svg viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></svg></button>
+        <button id="cardMetaMonthLabel" class="taskInlineMonthHeader" type="button" aria-label="Seleccionar mes, día y año" aria-controls="cardMetaDetailedDate" aria-expanded="false"></button>
+        <button id="cardMetaMonthNext" class="taskInlineMiniBtn" type="button" aria-label="Mes siguiente"><svg viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></svg></button>
+      </div>
+      <div id="cardMetaDateMonthView" class="taskInlineDateMonthView">
+        <div class="taskInlineWeekdays"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+        <div id="cardMetaCalendarGrid" class="taskInlineCalendarGrid"></div>
+        <div class="taskInlineQuickRow">
+          <button id="cardMetaToday" type="button">Hoy</button>
+          <button id="cardMetaTomorrow" type="button">Mañana</button>
+          <button id="cardMetaDateClear" type="button">Sin fecha</button>
+        </div>
+      </div>
+      <div id="cardMetaDetailedDate" class="taskInlineDetailedDate hidden" aria-label="Seleccionar mes, día y año">
+        <div class="taskInlineDetailWheels">
+          <div id="cardMetaDetailMonth" class="taskInlineDateWheel" role="listbox" aria-label="Mes" tabindex="0"></div>
+          <div id="cardMetaDetailDay" class="taskInlineDateWheel" role="listbox" aria-label="Día" tabindex="0"></div>
+          <div id="cardMetaDetailYear" class="taskInlineDateWheel" role="listbox" aria-label="Año" tabindex="0"></div>
+        </div>
+        <div class="taskInlineDetailDone"><button id="cardMetaDetailApply" type="button">Listo</button></div>
+      </div>
     </div>
     <div id="cardMetaTime" class="cardMetaPanel hidden">
-      <label for="cardMetaTimeInput">Hora de inicio</label>
-      <input id="cardMetaTimeInput" class="cardMetaInput" type="time" step="300">
-      <div class="cardMetaActions"><button id="cardMetaTimeClear" class="cardMetaSecondary" type="button">Sin hora</button><button id="cardMetaTimeSave" class="cardMetaPrimary" type="button">Guardar hora</button></div>
+      <div class="taskInlineWheelWrap">
+        <div class="taskInlineWheelColumn"><div id="cardMetaHourWheel" class="taskInlineWheel" aria-label="Horas" tabindex="0"></div></div>
+        <div class="taskInlineWheelColon">:</div>
+        <div class="taskInlineWheelColumn"><div id="cardMetaMinuteWheel" class="taskInlineWheel" aria-label="Minutos" tabindex="0"></div></div>
+        <div class="taskInlineWheelSelection" aria-hidden="true"></div>
+      </div>
+      <div class="taskInlineQuickRow"><button id="cardMetaTimeClear" type="button">Sin hora</button><button id="cardMetaTimeApply" type="button">Listo</button></div>
     </div>
     <div id="cardMetaAssignee" class="cardMetaPanel hidden"><div id="cardMetaAssigneeHint" class="cardMetaHint">Elige el responsable de la tarea.</div><div id="cardMetaAssigneeOptions" class="cardMetaStatusOptions" role="group" aria-label="Responsables"></div></div><div id="cardMetaStatus" class="cardMetaPanel hidden">
       <div id="cardMetaStatusHint" class="cardMetaHint">Elige el estado del evento.</div>
@@ -7474,6 +7530,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
   function closeCardMeta(){
     if(!$("cardMetaOverlay").classList.contains("show"))return;
     closeOverlay("cardMetaOverlay");
+    $("cardMetaOverlay").classList.remove("schedulePicker");
     cardMetaContext=null;cardMetaCancelArmed="";
   }
   function cardMetaTask(){
@@ -7502,6 +7559,130 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     touch(t);scheduleSave();render();showToast("Evento agendado");
     return true;
   }
+
+  // Both entry points use the existing taskInline* DOM/CSS and month/day/year
+  // wheel builder. Home card edits do not open a second sheet or Android picker.
+  let cardMetaMonth=new Date(),cardMetaDetailed=false,cardMetaDetailDraft=new Date();
+  let cardMetaWheelHour=9,cardMetaWheelMinute=0,cardMetaWheelMuted=false,cardMetaWheelRelease=0;
+  function showCardMetaCalendar(task){
+    const from=task?.dueDate?dateFromISO(task.dueDate):new Date();
+    cardMetaMonth=new Date(from.getFullYear(),from.getMonth(),1);
+    cardMetaDetailDraft=new Date(from.getFullYear(),from.getMonth(),from.getDate());
+    cardMetaDetailed=false;
+    syncCardMetaDetailVisibility();
+    renderCardMetaCalendar();
+  }
+  function syncCardMetaDetailVisibility(){
+    $("cardMetaDateMonthView").classList.toggle("hidden",cardMetaDetailed);
+    $("cardMetaDetailedDate").classList.toggle("hidden",!cardMetaDetailed);
+    $("cardMetaMonthLabel").setAttribute("aria-expanded",String(cardMetaDetailed));
+  }
+  function renderCardMetaCalendar(){
+    const y=cardMetaMonth.getFullYear(),m=cardMetaMonth.getMonth();
+    const start=new Date(y,m,1),offset=(start.getDay()+6)%7;
+    start.setDate(start.getDate()-offset);
+    const task=cardMetaTask(),selected=task?.dueDate||"",today=localDateISO(),host=$("cardMetaCalendarGrid");
+    $("cardMetaMonthLabel").innerHTML=esc(nottasMonthYear(y,m))+
+      ' <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    host.innerHTML=Array.from({length:42},(_,i)=>{
+      const d=new Date(start);d.setDate(start.getDate()+i);
+      const iso=localDateISO(d),other=d.getMonth()!==m;
+      return '<button type="button" data-card-date="'+iso+'" class="'+
+        (other?"other ":"")+(iso===today?"today ":"")+
+        (iso===selected?"rangeStart selected ":"")+'">'+d.getDate()+'</button>';
+    }).join("");
+  }
+  function renderCardMetaDetailedDate(){
+    if(!cardMetaDetailed)return;
+    const d=cardMetaDetailDraft,y=d.getFullYear(),m=d.getMonth();
+    const months=nottasMonthShort.map((label,value)=>({label,value}));
+    const days=Array.from({length:new Date(y,m+1,0).getDate()},(_,i)=>({value:i+1,label:String(i+1).padStart(2,"0")}));
+    const years=Array.from({length:201},(_,i)=>({value:1900+i,label:String(1900+i)}));
+    const change=(part,value)=>{
+      const year=part==="year"?value:cardMetaDetailDraft.getFullYear(),
+        month=part==="month"?value:cardMetaDetailDraft.getMonth(),
+        day=part==="day"?value:cardMetaDetailDraft.getDate();
+      cardMetaDetailDraft=new Date(year,month,Math.min(day,new Date(year,month+1,0).getDate()));
+      cardMetaMonth=new Date(year,month,1);
+      renderCardMetaCalendar();renderCardMetaDetailedDate();
+    };
+    makeTaskInlineDetailedWheel("cardMetaDetailMonth",months,m,v=>change("month",v));
+    makeTaskInlineDetailedWheel("cardMetaDetailDay",days,d.getDate(),v=>change("day",v));
+    makeTaskInlineDetailedWheel("cardMetaDetailYear",years,y,v=>change("year",v));
+  }
+  function openCardMetaDetailedDate(){
+    cardMetaDetailed=!cardMetaDetailed;
+    if(cardMetaDetailed){
+      const iso=cardMetaTask()?.dueDate||localDateISO();
+      const from=dateFromISO(iso);
+      cardMetaDetailDraft=new Date(cardMetaMonth.getFullYear(),cardMetaMonth.getMonth(),
+        Math.min(from.getDate(),new Date(cardMetaMonth.getFullYear(),cardMetaMonth.getMonth()+1,0).getDate()));
+    }
+    syncCardMetaDetailVisibility();
+    if(cardMetaDetailed)requestAnimationFrame(renderCardMetaDetailedDate);
+  }
+  function stepCardMetaMonth(delta){
+    cardMetaMonth=new Date(cardMetaMonth.getFullYear(),cardMetaMonth.getMonth()+delta,1);
+    if(cardMetaDetailed){
+      const y=cardMetaMonth.getFullYear(),m=cardMetaMonth.getMonth();
+      cardMetaDetailDraft=new Date(y,m,Math.min(cardMetaDetailDraft.getDate(),new Date(y,m+1,0).getDate()));
+    }
+    renderCardMetaCalendar();
+    if(cardMetaDetailed)renderCardMetaDetailedDate();
+  }
+  function prepareCardMetaTimeWheels(task){
+    const time=parseStoredTime(task?.dueTime||"")||{h:9,m:0};
+    cardMetaWheelHour=time.h;cardMetaWheelMinute=time.m;
+    [["cardMetaHourWheel",24],["cardMetaMinuteWheel",60]].forEach(([id,total],index)=>{
+      const wheel=$(id);
+      if(!wheel.children.length)wheel.innerHTML=Array.from({length:total},(_,i)=>
+        '<div class="taskInlineWheelItem" data-card-wheel-value="'+i+'">'+
+        String(i).padStart(2,"0")+'</div>').join("");
+      if(wheel.dataset.bound)return;
+      wheel.dataset.bound="1";
+      let timer=0;
+      const apply=value=>{
+        const old=index===0?cardMetaWheelHour:cardMetaWheelMinute;
+        if(index===0)cardMetaWheelHour=value;else cardMetaWheelMinute=value;
+        if(old!==value)hapticTick();
+        updateCardMetaWheelSelection();
+      };
+      wheel.addEventListener("scroll",()=>{
+        if(cardMetaWheelMuted||cardMetaContext?.part!=="time"||!$("cardMetaOverlay").classList.contains("show"))return;
+        clearTimeout(timer);
+        timer=setTimeout(()=>{
+          if(cardMetaWheelMuted||cardMetaContext?.part!=="time"||!$("cardMetaOverlay").classList.contains("show"))return;
+          apply(Math.max(0,Math.min(total-1,Math.round(wheel.scrollTop/44))));
+        },65);
+      },{passive:true});
+      wheel.addEventListener("click",event=>{
+        const item=event.target.closest("[data-card-wheel-value]");if(!item)return;
+        clearTimeout(timer);apply(Number(item.dataset.cardWheelValue));
+        positionCardMetaTimeWheels();
+      });
+      wheel.addEventListener("keydown",event=>{
+        if(!["ArrowUp","ArrowDown"].includes(event.key))return;
+        event.preventDefault();
+        const value=(index===0?cardMetaWheelHour:cardMetaWheelMinute)+(event.key==="ArrowUp"?-1:1);
+        apply(Math.max(0,Math.min(total-1,value)));
+        positionCardMetaTimeWheels();
+      });
+    });
+    requestAnimationFrame(positionCardMetaTimeWheels);
+  }
+  function updateCardMetaWheelSelection(){
+    [["cardMetaHourWheel",cardMetaWheelHour],["cardMetaMinuteWheel",cardMetaWheelMinute]].forEach(([id,value])=>
+      [...$(id).children].forEach(node=>node.classList.toggle("selected",Number(node.dataset.cardWheelValue)===value))
+    );
+  }
+  function positionCardMetaTimeWheels(){
+    cardMetaWheelMuted=true;clearTimeout(cardMetaWheelRelease);
+    [["cardMetaHourWheel",cardMetaWheelHour],["cardMetaMinuteWheel",cardMetaWheelMinute]].forEach(([id,value])=>
+      $(id).scrollTo({top:value*44,behavior:"auto"})
+    );
+    updateCardMetaWheelSelection();
+    cardMetaWheelRelease=setTimeout(()=>{cardMetaWheelMuted=false},105);
+  }
   function openCardMeta(task,part,source="card"){
     if(!["date","time","category","status","reminder","assignee"].includes(part))return;
     if(part==="status"&&source==="card"&&acceptProposedCardTask(task))return;
@@ -7515,13 +7696,16 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     $("cardMetaHeading").textContent=labels[part];
     $("cardMetaCaption").textContent=source==="editor"?(isWork?"Herramientas de la tarea":"Herramientas del evento"):"Editar sin abrir la tarjeta";
     for(const k of ["Date","Time","Category","Status","Reminder","Assignee"])$("cardMeta"+k).classList.toggle("hidden",k.toLowerCase()!==part);
-    if(part==="date")$("cardMetaDateInput").value=task?.dueDate||localDateISO();
-    if(part==="time")$("cardMetaTimeInput").value=task?.dueTime||"09:00";
+    const directlyScheduled=source==="card"&&(part==="date"||part==="time");
+    $("cardMetaOverlay").classList.toggle("schedulePicker",directlyScheduled);
+    if(part==="date")showCardMetaCalendar(task);
     if(part==="category")renderCardMetaCategories();
     if(part==="status")renderCardMetaStatuses();
     if(part==="assignee")renderCardMetaAssignees();
     if(part==="reminder")renderCardMetaReminders();
     openOverlay("cardMetaOverlay");
+    // The wheel must be measured only after the floating overlay becomes visible.
+    if(directlyScheduled&&part==="time")prepareCardMetaTimeWheels(task);
     // Focus a non-text control, avoiding Android IME reopening.
     $("cardMetaClose").focus({preventScroll:true});
   }
@@ -11634,9 +11818,17 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
   $("quickMore").addEventListener("click",expandQuickCapture);
   $("cardMetaClose").addEventListener("click",closeCardMeta);
   $("cardMetaOverlay").addEventListener("click",e=>{if(e.target===$("cardMetaOverlay"))closeCardMeta()});
-  $("cardMetaDateSave").addEventListener("click",()=>commitCardMetaSchedule($("cardMetaDateInput").value));
+  $("cardMetaCalendarGrid").addEventListener("click",event=>{
+    const button=event.target.closest("[data-card-date]");if(button)commitCardMetaSchedule(button.dataset.cardDate);
+  });
+  $("cardMetaMonthPrev").addEventListener("click",()=>stepCardMetaMonth(-1));
+  $("cardMetaMonthNext").addEventListener("click",()=>stepCardMetaMonth(1));
+  $("cardMetaMonthLabel").addEventListener("click",openCardMetaDetailedDate);
+  $("cardMetaDetailApply").addEventListener("click",()=>commitCardMetaSchedule(localDateISO(cardMetaDetailDraft)));
+  $("cardMetaToday").addEventListener("click",()=>commitCardMetaSchedule(localDateISO()));
+  $("cardMetaTomorrow").addEventListener("click",()=>commitCardMetaSchedule(addCalendarDays(localDateISO(),1)));
   $("cardMetaDateClear").addEventListener("click",()=>commitCardMetaSchedule(""));
-  $("cardMetaTimeSave").addEventListener("click",()=>commitCardMetaSchedule($("cardMetaTimeInput").value));
+  $("cardMetaTimeApply").addEventListener("click",()=>commitCardMetaSchedule(formatTimeParts(cardMetaWheelHour,cardMetaWheelMinute)));
   $("cardMetaTimeClear").addEventListener("click",()=>commitCardMetaSchedule(""));
   $("cardMetaNewCategory").addEventListener("click",()=>{
     const context=cardMetaContext,scope=currentWorkspace()?.kind==="assistant"?"event":"general";
