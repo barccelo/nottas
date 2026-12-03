@@ -4754,24 +4754,71 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     }
     return html+esc(raw.slice(last));
   }
-  async function openAssistantReference(kind,id,workspaceId){
-    if(!["task","note"].includes(kind))return;
+  async function openAssistantReference(kind,id,workspaceId,fromNative=false){
+    if(!["task","note"].includes(kind))return false;
     const ws=state.workspaces.find(w=>w.id===workspaceId);
-    if(!ws||ws.kind!=="assistant"||!assistantWorkspaceAuthorized(ws)){showToast("No tienes acceso a este elemento");return}
+    if(!ws||ws.kind!=="assistant"||!assistantWorkspaceAuthorized(ws)){showToast("No tienes acceso a este elemento");return false}
     let item=(kind==="task"?state.tasks:state.notes).find(x=>x.id===id&&x.workspaceId===workspaceId&&!x.deletedAt);
     if(!item){await assistantSync(true,true);item=(kind==="task"?state.tasks:state.notes).find(x=>x.id===id&&x.workspaceId===workspaceId&&!x.deletedAt)}
-    if(!item){showToast("Este elemento ya no está disponible");return}
-    assistantReferenceReturn={workspaceId:currentWorkspaceId(),mode,category:activeCategory,tag:activeTag,trash};
+    if(!item){showToast("Este elemento ya no está disponible");return false}
+    assistantReferenceReturn={workspaceId:currentWorkspaceId(),mode,category:activeCategory,tag:activeTag,trash,fromNative};
     closeOverlay("assistantNoticeOverlay");
     activeWorkspaceId=workspaceId;mode=kind==="task"?"tasks":"notes";activeCategory="all";activeTag="";trash=false;
     saveUI();render();
     if(kind==="task")openTask(item,null,{autoFocus:false});else openNote(item);
+    return true;
   }
   function returnFromAssistantReference(){
     const old=assistantReferenceReturn;if(!old)return;
     assistantReferenceReturn=null;activeWorkspaceId=old.workspaceId;mode=old.mode;activeCategory=old.category;activeTag=old.tag;trash=old.trash;
-    saveUI();render();openAssistantNotice();toggleAssistantNoticeHistory(true);
+    saveUI();render();
+    if(!old.fromNative){openAssistantNotice();toggleAssistantNoticeHistory(true)}
   }
+
+  let assistantNativeReferenceBusy=false;
+  async function openNativeAssistantReference(){
+    const native=window.NottasNative;
+    if(assistantNativeReferenceBusy||!native?.peekAssistantReference)return;
+    let request;try{request=JSON.parse(native.peekAssistantReference()||"{}")}catch(_){return}
+    if(!request?.workspaceId||!(request.kind==="task"||request.kind==="note"||request.noticeId))return;
+    if(!assistantConfigured())return;
+    if(assistantSyncing){setTimeout(openNativeAssistantReference,750);return}
+    assistantNativeReferenceBusy=true;
+    try{
+      // The title displayed in the Android preview is not an identifier.
+      // Refresh membership and entities before following any native target.
+      if(!assistantMembershipChecked){
+        if(!await assistantSync(true,true)){showToast("Sin conexión para abrir el enlace");return}
+      }
+      const ws=state.workspaces.find(w=>w.id===request.workspaceId);
+      if(!ws||ws.kind!=="assistant"||!assistantWorkspaceAuthorized(ws)){
+        showToast("No tienes acceso a este elemento");return;
+      }
+      let kind=request.kind,id=request.id;
+      if(!kind){
+        // Compatibility with notifications sent before the Worker attached
+        // the stable reference token to the FCM payload.
+        const data=await assistantRequest("/v1/workspaces/"+encodeURIComponent(ws.id)+"/messages");
+        const message=(Array.isArray(data.messages)?data.messages:[]).find(m=>m.id===request.noticeId);
+        const references=[...String(message?.body||"").matchAll(/\[\[(task|note):([A-Za-z0-9._-]{1,120})\|([^\]\r\n]{1,80})\]\]/g)];
+        if(references.length===1){kind=references[0][1];id=references[0][2]}
+        else{
+          if(references.length>1){
+            activeWorkspaceId=ws.id;mode="tasks";activeCategory="all";activeTag="";trash=false;saveUI();render();
+            openAssistantNotice();toggleAssistantNoticeHistory(true);
+            showToast("Selecciona la referencia desde el historial");
+          }else showToast("La referencia no está disponible en este mensaje");
+          native.clearAssistantReference?.(request.workspaceId,request.kind||"",request.id||"",request.noticeId||"");
+          return;
+        }
+      }
+      if(await openAssistantReference(kind,id,ws.id,true)){
+        native.clearAssistantReference?.(request.workspaceId,request.kind||"",request.id||"",request.noticeId||"");
+      }
+    }catch(_){showToast("No se pudo abrir la referencia. Revisa la conexión.")}
+    finally{assistantNativeReferenceBusy=false}
+  }
+  window.NottasOpenPendingReference=openNativeAssistantReference;
   function bindAssistantMentions(){
     const input=$("assistantNoticeText");
     input.addEventListener("input",renderAssistantMentionResults);
@@ -5889,6 +5936,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     directorInboxSessionShown=false;
     directorInboxCheckPending=!!window.NottasNative?.consumeDirectorInboxRequest?.()||directorInboxCheckPending;
     consumeAssistantNativeEvents();
+    setTimeout(openNativeAssistantReference,120);
     if(assistantConfigured()){assistantEnsurePushRegistration(true);scheduleAssistantSync(200);setTimeout(directorReviewOnEntry,650)}
     return true;
   }
@@ -12266,6 +12314,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     external:url=>window.NottasNative?.openGoogleDocument?.(url)
   };
   load();
+  setTimeout(openNativeAssistantReference,380);
   initTaskTools();
   setTimeout(()=>{overdueReady=true;maybeAutoOpenOverdue()},1600);
   setTimeout(()=>{consumeAssistantNativeEvents();if(assistantConfigured()){assistantEnsurePushRegistration(true);scheduleAssistantSync(200)}},350);

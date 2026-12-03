@@ -1,5 +1,11 @@
 # Nottas Design System — 1.3 (integración transversal)
 
+## Menciones en pantalla completa (03/12/2026)
+
+- El texto principal sigue centrado y tipografía nativa; `@Título` con referencia estable se subraya sutilmente como enlace táctil, sin añadir botones nuevos.
+- Responder/Cerrar conservan posición y función. Al abrir la referencia debe mostrarse el editor de Nottas con su identidad habitual; no duplicar interfaces de tarea ni nota en Android.
+- Mantener la validación del espacio compartido y ofrecer aviso discreto si la referencia dejó de estar disponible.
+
 ## Prueba de sonido y vibración (02/12/2026)
 
 - En cada fila de Sonido y vibración colocar «Probar» junto a «Elegir» en pareja compacta; conservar `settingsRow`, fondo, tipografía y jerarquía existentes.

@@ -1,5 +1,12 @@
 # Historial de cambios de Nottas
 
+## Android 0.27.138 — Menciones navegables en avisos de pantalla completa (03/12/2026)
+
+- **Causa identificada:** el cuerpo compartido guardaba referencias estables `[[task:ID|Título]]` / `[[note:ID|Título]]`, pero el Worker reducía el push FCM a una vista previa `@Título`, por lo que la pantalla nativa carecía del identificador y mostraba texto inerte.
+- **Corrección Worker:** conservar la vista previa legible en `message` y añadir `messageRich` con los tokens originales en pushes normales y de revisión; el replay de avisos también conserva el cuerpo. No modificar la estructura SQL de mensajes ni el formato existente del historial web.
+- **Corrección Android:** mostrar referencias como vínculos subrayados `@Título` en la pantalla completa. El toque abre Nottas y entrega tipo/ID/espacio a la interfaz web, que verifica la pertenencia al espacio, sincroniza si falta el elemento y abre la tarea o nota exacta. La vuelta al editor respeta la pantalla anterior, sin forzar el historial de mensajes. Para avisos antiguos con vista previa sin identificador, se recupera el cuerpo por ID del mensaje; si contiene varias referencias, se muestra el historial para escoger.
+- **Publicación:** versión Android 0.27.138, versionCode 219; cambios en `main` y despliegue Worker/Actions APK mediante workflows automáticos. **Pendiente:** confirmar ejecución de ambos workflows, Release firmado para Obtainium y pruebas físicas de apertura de tareas/notas y permisos.
+
 ## Android 0.27.137 — Diagnóstico y refuerzo de alertas (02/12/2026)
 
 - **Fallo reportado:** en 0.27.136 aparecen avisos pero no suenan ni vibran con las notificaciones habilitadas. Se detectó ausencia de `android.permission.VIBRATE` en el manifiesto, requisito del sistema para vibraciones de notificación.

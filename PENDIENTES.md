@@ -1,5 +1,14 @@
 # Pendientes de Nottas
 
+## Menciones en avisos Android — 0.27.138
+
+- [x] Conservar token de referencia original en FCM sin alterar el texto de la vista previa.
+- [x] Renderizar `@Título` como vínculo nativo de tarea/nota y abrir el elemento por ID con comprobación de autorización.
+- [x] Ruta de recuperación para push antiguo que solo dispone de vista previa y noticeId.
+- [ ] Verificar deploy Worker, compilación/firma Android y Release de Obtainium.
+- [ ] QA físico: una o varias menciones, apertura desde pantalla bloqueada, sin conexión, elementos borrados, permisos de espacio y volver al editor.
+- [ ] Comprobar que botón Responder y mensajes sin menciones permanecen intactos.
+
 ## Avisos sin sonido/vibración — 0.27.137
 
 - [x] Declarar VIBRATE en AndroidManifest (ausente en 0.27.136).
