@@ -1,5 +1,13 @@
 # Estado actual de Nottas
 
+## Android 0.27.139 — Edición de documentos y selectores coherentes (03/12/2026)
+
+- **Enter desde título:** en notas y tareas, Enter tras escribir el título mueve el cursor al inicio del cuerpo continuo, incluidos teclados Android que emiten `beforeinput` en lugar de `keydown`. No crea un salto dentro del título.
+- **Listas automáticas en descripción y notas:** escribir «- », «* » o «• » crea viñetas; «1. » o «1) » crea lista numerada; «[] » crea casilla. Enter continúa el tipo de lista y una línea vacía termina la lista. Retroceso al inicio de una lista vacía vuelve a texto. Numeración consecutiva por secuencia, sin reiniciar arbitrariamente con cada bloque.
+- **Edición documental:** se mantiene un único host editable por documento para conservar selección entre párrafos. Se añade «Todo» a las barras de formato y Ctrl+A para seleccionar el contenido completo. Formato negrita/cursiva/subrayado/tachado aplicado también a selecciones de varios párrafos, preservando los bloques serializados, la sincronización y el historial de deshacer/rehacer. Es una mejora incremental, no paridad completa con un procesador de textos.
+- **Selectores:** captura rápida ofrece el calendario mensual integrado, sin saltar a la agenda completa, y una rueda de horas/minutos en línea con el mismo estilo y medidas del editor de tareas/eventos. «Inicio y recordatorio» de la tarea abre su rueda en línea, sin formulario alternativo; se reutilizan la hora y fecha guardadas, con cambios en el mismo modelo local-first. No cambia la sincronización o programación de recordatorios.
+- **Publicación:** versión Android 0.27.139 / versionCode 220. **Pendiente:** confirmar workflow Android, APK firmada en Releases y actualización en Obtainium. **Pruebas físicas pendientes:** Enter con Gboard, selección/copiar múltiples párrafos, edición rica, listas con teclado y selectores de fechas/horas en teléfonos pequeños.
+
 ## Android 0.27.138 — Menciones navegables en avisos de pantalla completa (03/12/2026)
 
 - **Causa identificada:** el cuerpo compartido guardaba referencias estables `[[task:ID|Título]]` / `[[note:ID|Título]]`, pero el Worker reducía el push FCM a una vista previa `@Título`, por lo que la pantalla nativa carecía del identificador y mostraba texto inerte.

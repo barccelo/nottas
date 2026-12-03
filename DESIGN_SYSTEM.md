@@ -1,5 +1,12 @@
 # Nottas Design System — 1.3 (integración transversal)
 
+## Edición documental y selectores compartidos (03/12/2026)
+
+- Priorizar escritura fluida, bloque sin borde ni separación excesiva, selección entre líneas; el tipo de lista forma parte del texto y no requiere tocar un selector. Cuando una lista termina con una línea vacía, retornar a párrafo normal.
+- En la barra de formato conservar botones sobrios y añadir «Todo» como acción textual compacta. El formato se aplica a la selección y se conserva la identidad original del editor, no emular literalmente Google Docs o iOS.
+- Captura rápida reutiliza las clases visuales `taskInlineCalendarGrid` y `taskInlineWheel` de fecha/hora. Abrir la herramienta directamente, sin pantalla modal previa ni duplicar calendarios nativos.
+- Mantener acciones visibles, legibles y sin sombras convencionales. No sobrescribir preferencias de recordatorios cuando se navega entre selectores.
+
 ## Menciones en pantalla completa (03/12/2026)
 
 - El texto principal sigue centrado y tipografía nativa; `@Título` con referencia estable se subraya sutilmente como enlace táctil, sin añadir botones nuevos.

@@ -1,5 +1,15 @@
 # Pendientes de Nottas
 
+## Editor continuo y selectores — 0.27.139
+
+- [x] Enter del título abre el cuerpo de nota/tarea también con `beforeinput`.
+- [x] Detectar marcadores de listas, continuar viñetas/numeración/casillas y salir con línea vacía.
+- [x] Ctrl+A y «Todo» para seleccionar texto entre bloques; aplicar formato a selecciones de varios párrafos.
+- [x] Calendario mensual y rueda horaria directamente en captura rápida; rueda interna desde menú de tarea.
+- [ ] Verificar validación JavaScript, compilación Gradle, firma y APK de Release v0.27.139 para Obtainium.
+- [ ] Prueba física: Gboard/Enter, listas y deshacer, seleccionar/copiar/cortar en párrafos separados, rotación, pantalla pequeña, fecha/hora/recordatorios.
+- [ ] Evolución posterior: experiencia de documento único sin limitaciones de selección nativa de WebView, respetando estructura de casillas/subtareas y sincronización; no prometer paridad completa con Google Docs.
+
 ## Menciones en avisos Android — 0.27.138
 
 - [x] Conservar token de referencia original en FCM sin alterar el texto de la vista previa.
