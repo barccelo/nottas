@@ -1,5 +1,13 @@
 # Estado actual de Nottas
 
+## Android 0.27.140 — Corrección de Enter, listas y selección nativa (03/12/2026)
+
+- **Corrección a la 0.27.139, validada mediante video de uso:** la rueda de numeración no se activaba al escribir `1.` seguido de Enter y el botón «Todo» no resolvía la selección táctil. La versión anterior dependía del tipo de evento `inputType` y de un espacio final, variables en Gboard.
+- **Título:** `noteTitle` y `taskText` se declaran de una sola línea, con `enterkeyhint=next`; Enter capturado en `keydown`/`beforeinput` reubica la selección real de WebView en el primer párrafo, no llama `focus()` sobre un div no enfocable. Se añade recuperación limitada para teclados que insertan una línea sin emitir eventos previos.
+- **Listas:** la detección usa texto efectivo, incluido espacio no separable, sin depender de `inputType`, y admite `1.`, `1)`, `-`, `*`, `•` o `[]` directamente seguidos de Enter. Enter continúa listas y una línea vacía termina la lista; se mantienen HTML, modelo de bloques e historial.
+- **Selección libre:** se elimina completamente la acción «Todo» y la anulación de Ctrl+A. El contenido en notas y descripciones se presenta en un host `contenteditable` de flujo normal (`display:block`) sin controles no editables ni elementos flex entre los párrafos; marcadores de lista pasan a pseudoelementos visuales para que la selección nativa se pueda extender con los tiradores táctiles o cursor. La acción de organizar párrafo se conserva en las opciones de la nota, fuera del texto seleccionable.
+- **Alcance:** Android 0.27.140 / versionCode 221. No se modifican almacenamiento, FCM, calendario ni otras pantallas. **Pendiente:** verificar compilación/firma y Release para Obtainium; comprobar en dispositivo selección nativa entre párrafos, listas, checks, formato y el comportamiento real de Gboard. No declarar pruebas físicas sin realizarlas.
+
 ## Android 0.27.139 — Edición de documentos y selectores coherentes (03/12/2026)
 
 - **Enter desde título:** en notas y tareas, Enter tras escribir el título mueve el cursor al inicio del cuerpo continuo, incluidos teclados Android que emiten `beforeinput` en lugar de `keydown`. No crea un salto dentro del título.

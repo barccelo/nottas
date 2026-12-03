@@ -1,5 +1,12 @@
 # Nottas Design System — 1.3 (integración transversal)
 
+## Selección libre y listas automáticas (03/12/2026)
+
+- No incluir botón «Todo»: la selección de texto debe efectuarse de forma nativa con tiradores táctiles de Android, ratón, teclado y menú del sistema.
+- El área de notas y descripciones debe ser un único flujo `contenteditable`, sin un `select`, botón o `display:flex` por párrafo. Las viñetas y numeraciones se dibujan como decoración y no como nodos no editables entre líneas. Las operaciones estructurales se abren desde Opciones, sin impedir la pulsación larga para seleccionar.
+- Enter del título mueve al contenido; al escribir `1.` o `-` y pulsar Enter, aparece la lista automática y continúa con numeración/marcadores reales. Respetar Gboard y otros métodos de entrada.
+- Mantener diseños, tipografía, indicadores y separación actuales, así como datos sincronizados existentes.
+
 ## Edición documental y selectores compartidos (03/12/2026)
 
 - Priorizar escritura fluida, bloque sin borde ni separación excesiva, selección entre líneas; el tipo de lista forma parte del texto y no requiere tocar un selector. Cuando una lista termina con una línea vacía, retornar a párrafo normal.

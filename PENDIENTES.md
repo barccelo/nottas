@@ -1,5 +1,15 @@
 # Pendientes de Nottas
 
+## Corrección de edición libre — 0.27.140
+
+- [x] Arreglar Enter desde título moviendo selección/foco al cuerpo continuo en Android.
+- [x] Detectar «1.» y «-» también sin espacio, y espacios no separables de Gboard.
+- [x] Quitar acción «Todo»; eliminar controles embebidos que interrumpen la selección nativa entre párrafos.
+- [x] Conservar organización por bloque desde Opciones, sin interferir con selección táctil.
+- [ ] Confirmar validación JavaScript, APK firmada en Release v0.27.140 y actualización en Obtainium.
+- [ ] Validar físicamente en Gboard: Enter título→cuerpo, «1.»+Enter, «1. »+texto, «-»+Enter, repetir y finalizar lista.
+- [ ] Validar físicamente selección con dedo de varias líneas y párrafos, copiar, pegar, formato, casillas, subtareas, deshacer y notas anteriores.
+
 ## Editor continuo y selectores — 0.27.139
 
 - [x] Enter del título abre el cuerpo de nota/tarea también con `beforeinput`.
