@@ -329,6 +329,7 @@ html[data-theme="dark"] .noteBottomBar .inlineRichToolbar .formatModeClose,html[
 #editorOverlay.noteEditorMode #noteTitle.richEditable{display:block;min-height:42px}
 .taskSubtasksBox .subtaskEditorInput[contenteditable]{display:block;min-height:40px;height:auto;max-height:none;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
 #editorOverlay.noteEditorMode .noteBlocksEditor,#editorOverlay.taskEditorMode #taskBlocksEditor{gap:1px}
+.selectDocumentAll{min-width:44px;width:auto!important;padding:0 7px!important;font-size:12px!important;font-weight:650}
 #editorOverlay.noteEditorMode .richText,#editorOverlay.taskEditorMode #taskBlocksEditor .richText{min-height:34px;padding-top:4px;padding-bottom:4px}
 .wakeQuickBtn{position:relative}.wakeQuickDot{position:absolute;right:6px;bottom:6px;width:8px;height:8px;border-radius:50%;background:#34c759;border:2px solid #f5f5f7}.wakeQuickBtn[data-state="off"] .wakeQuickDot{background:#8e8e93}.wakeQuickBtn[data-state="snoozed"] .wakeQuickDot,.wakeQuickBtn[data-state="blocked"] .wakeQuickDot{background:#ff9f0a}
 .wakeControlSheet{max-width:520px}.wakeControlStatus{background:#fff;border-radius:16px;padding:14px 15px;margin-bottom:10px}.wakeControlStatusTitle{font-size:16px;font-weight:680}.wakeControlStatusDesc{font-size:12px;color:#8e8e93;margin-top:4px;line-height:1.35}.wakeControlActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.wakeControlAction{height:46px;border:0;border-radius:13px;background:#e5e5ea;color:#1d1d1f;font-size:15px;font-weight:650}.wakeControlAction.active{background:#34c759;color:#fff}.wakeControlAction.off.active{background:#8e8e93;color:#fff}.wakeSnoozeTitle{font-size:12px;color:#8e8e93;margin:4px 2px 7px}.wakeSnoozeGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.wakeSnoozeBtn{height:44px;border:0;border-radius:12px;background:#fff;color:#007aff;font-size:14px;font-weight:650}
@@ -3036,6 +3037,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
           <button class="formatBtn italic" type="button" data-rich-scope="task" data-rich-command="italic" aria-label="Cursiva">I</button>
           <button class="formatBtn underline" type="button" data-rich-scope="task" data-rich-command="underline" aria-label="Subrayado">U</button>
           <button class="formatBtn strike" type="button" data-rich-scope="task" data-rich-command="strikeThrough" aria-label="Tachado">S</button>
+          <button class="formatBtn selectDocumentAll" type="button" data-select-document="task" aria-label="Seleccionar toda la descripción">Todo</button>
         </div>
         <button id="taskSubtasksBtn" class="noteToolBtn" type="button" aria-label="Añadir subtarea">
           <svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="17" rx="2"></rect><path d="m7 12 3 3 7-7"></path></svg>
@@ -3111,6 +3113,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
           <button class="formatBtn italic" type="button" data-rich-scope="note" data-rich-command="italic" aria-label="Cursiva">I</button>
           <button class="formatBtn underline" type="button" data-rich-scope="note" data-rich-command="underline" aria-label="Subrayado">U</button>
           <button class="formatBtn strike" type="button" data-rich-scope="note" data-rich-command="strikeThrough" aria-label="Tachado">S</button>
+          <button class="formatBtn selectDocumentAll" type="button" data-select-document="note" aria-label="Seleccionar toda la nota">Todo</button>
         </div>
         <button id="noteInsertBtn" class="noteToolBtn" type="button" aria-label="Añadir">
           <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
@@ -8778,11 +8781,13 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
 
   function cloneNoteBlocks(blocks,resetChecks=false){return (blocks||[]).map(b=>({id:b.id||makeId("b"),type:NOTE_BLOCK_TYPES.has(b.type)?b.type:"paragraph",html:sanitizeInlineHtml(b.html||""),checked:resetChecks?false:!!b.checked,children:cloneNoteBlocks(b.children||[],resetChecks)}))}
   function noteBlockOptions(type){const labels={paragraph:"Texto",heading:"Encabezado",subheading:"Subtítulo",quote:"Cita",bullet:"Viñeta",number:"Número",checklist:"Casilla"};return Object.keys(labels).map(k=>'<option value="'+k+'" '+(k===type?"selected":"")+'>'+labels[k]+'</option>').join("")}
-  function noteBlockMarker(type,index){return type==="bullet"?"•":type==="number"?String(index+1)+".":type==="quote"?"❝":""}
+  function noteBlockMarker(type,index){return type==="bullet"?"•":type==="number"?String(index)+".":type==="quote"?"❝":""}
   function noteBlocksHtml(nodes,depth=0,prefix="",scope="note"){
+    let number=0;
     return (nodes||[]).map((b,i)=>{
+      number=b.type==="number"?number+1:0;
       const path=prefix?prefix+"."+i:String(i),type=NOTE_BLOCK_TYPES.has(b.type)?b.type:"paragraph",checked=type==="checklist"&&b.checked,hScope=scope==="task"?"task-blocks":"note-blocks";
-      return `<div class="noteBlockNode noteBlock-${type} ${checked?"checked":""}" style="--block-depth:${depth}" data-note-path="${path}" data-hierarchy-scope="${hScope}" data-hierarchy-id="${esc(b.id)}"><select class="noteBlockType" contenteditable="false" aria-label="Tipo de bloque">${noteBlockOptions(type)}</select><div class="noteBlockRow"><span class="blockMarker" contenteditable="false">${esc(noteBlockMarker(type,i))}</span><div class="noteBlockMain">${type==="checklist"?`<input class="noteBlockCheck" contenteditable="false" type="checkbox" ${checked?"checked":""} aria-label="Marcar casilla">`:""}<div class="richText" data-rich-block="${esc(b.id)}">${sanitizeInlineHtml(b.html||"")}</div></div><button class="noteBlockChild" contenteditable="false" type="button" aria-label="Añadir bloque interno">+</button>${scope==="task"?"":'<button class="hierarchyMoreBtn" contenteditable="false" type="button" aria-label="Organizar bloque">⋯</button>'}</div>${(b.children||[]).length?`<div class="noteBlockChildren">${noteBlocksHtml(b.children,depth+1,path,scope)}</div>`:""}</div>`;
+      return `<div class="noteBlockNode noteBlock-${type} ${checked?"checked":""}" style="--block-depth:${depth}" data-note-path="${path}" data-hierarchy-scope="${hScope}" data-hierarchy-id="${esc(b.id)}"><select class="noteBlockType" contenteditable="false" aria-label="Tipo de bloque">${noteBlockOptions(type)}</select><div class="noteBlockRow"><span class="blockMarker" contenteditable="false">${esc(noteBlockMarker(type,number))}</span><div class="noteBlockMain">${type==="checklist"?`<input class="noteBlockCheck" contenteditable="false" type="checkbox" ${checked?"checked":""} aria-label="Marcar casilla">`:""}<div class="richText" data-rich-block="${esc(b.id)}">${sanitizeInlineHtml(b.html||"")}</div></div><button class="noteBlockChild" contenteditable="false" type="button" aria-label="Añadir bloque interno">+</button>${scope==="task"?"":'<button class="hierarchyMoreBtn" contenteditable="false" type="button" aria-label="Organizar bloque">⋯</button>'}</div>${(b.children||[]).length?`<div class="noteBlockChildren">${noteBlocksHtml(b.children,depth+1,path,scope)}</div>`:""}</div>`;
     }).join("");
   }
   function findNoteBlockById(nodes,id){for(const b of nodes||[]){if(b.id===id)return b;const found=findNoteBlockById(b.children||[],id);if(found)return found}return null}
@@ -8877,6 +8882,61 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     if(scope==="task")commitTaskHistory();else commitNoteHistory();
     return true;
   }
+  function selectAllDocumentText(scope){
+    const host=blockEditorForScope(scope),rich=[...host.querySelectorAll(".noteBlockRow .richText")];
+    if(!rich.length)return false;
+    const range=document.createRange();
+    range.setStart(rich[0],0);
+    range.setEnd(rich[rich.length-1],rich[rich.length-1].childNodes.length);
+    host.focus({preventScroll:true});
+    const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+    rememberRichSelection();
+    return true;
+  }
+  function autoDocumentListMarker(scope,event){
+    if(event?.isComposing||!event?.inputType?.startsWith("insert"))return false;
+    const host=blockEditorForScope(scope),selection=window.getSelection();
+    if(!selection?.rangeCount||!selection.isCollapsed)return false;
+    const rich=richAt(selection.anchorNode,host);
+    if(!rich)return false;
+    const plain=rich.textContent||"";
+    const type=/^(?:-|\*|•) $/.test(plain)?"bullet":
+      /^1[.)] $/.test(plain)?"number":
+      /^\[\s?\] $/.test(plain)?"checklist":null;
+    if(!type)return false;
+    const block=findNoteBlockById(blocksForScope(scope),rich.dataset.richBlock);
+    if(!block||block.type!=="paragraph")return false;
+    if(scope==="task")commitTaskHistory();else commitNoteHistory();
+    block.type=type;block.checked=false;block.html="";
+    renderContentBlocks(scope);
+    focusDocumentBlock(host,[...host.querySelectorAll(".richText")].find(el=>el.dataset.richBlock===block.id),0);
+    if(scope==="task")commitTaskHistory();else commitNoteHistory();
+    return true;
+  }
+  function formatDocumentSelection(scope,command,range){
+    const host=blockEditorForScope(scope),hits=documentRangeRichTargets(range,host);
+    if(hits.length<2)return false;
+    const tag={bold:"strong",italic:"em",underline:"u",strikeThrough:"s"}[command];
+    if(!tag)return false;
+    for(const rich of hits){
+      const part=document.createRange();part.selectNodeContents(rich);
+      try{
+        if(rich.contains(range.startContainer))part.setStart(range.startContainer,range.startOffset);
+        if(rich.contains(range.endContainer))part.setEnd(range.endContainer,range.endOffset);
+        if(part.collapsed)continue;
+        const mark=document.createElement(tag);mark.appendChild(part.extractContents());part.insertNode(mark);
+      }catch(_){return false}
+    }
+    syncDocumentModel(scope);
+    const all=[...host.querySelectorAll(".noteBlockRow .richText")];
+    const start=all.indexOf(hits[0]),end=all.indexOf(hits[hits.length-1]);
+    if(start>=0&&end>=start){
+      const selection=window.getSelection(),next=document.createRange();
+      next.setStart(hits[0],0);next.setEnd(hits[hits.length-1],hits[hits.length-1].childNodes.length);
+      selection.removeAllRanges();selection.addRange(next);rememberRichSelection();
+    }
+    return true;
+  }
   function structuralDocumentKey(scope,key,range){
     const host=blockEditorForScope(scope),rich=richAt(range.startContainer,host);
     if(!rich||!rich.contains(range.endContainer))return false;
@@ -8886,11 +8946,18 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     if(key==="Enter"){
       if(scope==="task")commitTaskHistory();else commitNoteHistory();
       const before=blockFragment(rich,range,true),after=blockFragment(rich,range,false);
-      block.html=before;
-      const id=makeId("b");
-      loc.arr.splice(loc.index+1,0,{id,type:"paragraph",html:after,checked:false,children:[]});
-      renderContentBlocks(scope);
-      focusDocumentBlock(host,[...host.querySelectorAll(".richText")].find(x=>x.dataset.richBlock===id),0);
+      const isList=["bullet","number","checklist"].includes(block.type);
+      if(isList&&range.collapsed&&!inlineHtmlToText(before).trim()&&!inlineHtmlToText(after).trim()){
+        block.type="paragraph";block.checked=false;block.html="";
+        renderContentBlocks(scope);
+        focusDocumentBlock(host,[...host.querySelectorAll(".richText")].find(x=>x.dataset.richBlock===block.id),0);
+      }else{
+        block.html=before;
+        const id=makeId("b");
+        loc.arr.splice(loc.index+1,0,{id,type:isList?block.type:"paragraph",html:after,checked:false,children:[]});
+        renderContentBlocks(scope);
+        focusDocumentBlock(host,[...host.querySelectorAll(".richText")].find(x=>x.dataset.richBlock===id),0);
+      }
       if(scope==="task")commitTaskHistory();else commitNoteHistory();
       return true;
     }
@@ -8898,6 +8965,13 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
       const probe=document.createRange();probe.selectNodeContents(rich);
       probe.setEnd(range.startContainer,range.startOffset);
       if(probe.toString().length)return false;
+      if(["bullet","number","checklist"].includes(block.type)&&!inlineHtmlToText(block.html||"")){
+        if(scope==="task")commitTaskHistory();else commitNoteHistory();
+        block.type="paragraph";block.checked=false;renderContentBlocks(scope);
+        focusDocumentBlock(host,[...host.querySelectorAll(".richText")].find(x=>x.dataset.richBlock===block.id),0);
+        if(scope==="task")commitTaskHistory();else commitNoteHistory();
+        return true;
+      }
       if(loc.index>0){
         if(scope==="task")commitTaskHistory();else commitNoteHistory();
         const prev=loc.arr[loc.index-1],offset=inlineHtmlToText(prev.html||"").length;
@@ -8922,8 +8996,10 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     const host=blockEditorForScope(scope);
     if(host.dataset.continuousHandlers==="1")return;
     host.dataset.continuousHandlers="1";
-    host.addEventListener("input",()=>{
-      syncDocumentModel(scope);rememberRichSelection();
+    host.addEventListener("input",event=>{
+      syncDocumentModel(scope);
+      if(autoDocumentListMarker(scope,event))return;
+      rememberRichSelection();
       if(scope==="task")scheduleTaskHistory();else scheduleNoteHistory();
     });
     host.addEventListener("blur",()=>syncDocumentModel(scope));
@@ -8931,6 +9007,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     host.addEventListener("keyup",rememberRichSelection);
     host.addEventListener("keydown",e=>{
       if(e.isComposing)return;
+      if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="a"){e.preventDefault();selectAllDocumentText(scope);return}
       const sel=window.getSelection(),r=sel?.rangeCount?sel.getRangeAt(0):null;
       if(!r)return;
       const key=e.key==="Enter"&&!e.shiftKey?"Enter":e.key==="Backspace"?"Backspace":"";
@@ -9064,11 +9141,12 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     if(!target||richScopeForTarget(target)!==scope){showToast("Coloca el cursor o selecciona texto");return}
     if(scope==="task")commitTaskHistory();else commitNoteHistory();
     const sharedHost=target.closest(".noteBlocksEditor[contenteditable=true]");
-    if(sharedHost&&documentRangeRichTargets(savedRichRange,sharedHost).length>1){showToast("Aplica el formato por párrafo");return}
     if(document.activeElement!==(sharedHost||target))(sharedHost||target).focus({preventScroll:true});
     if(!restoreRichSelection(scope,target)){showToast("Coloca el cursor o selecciona texto");return}
-    try{document.execCommand(command,false,null)}catch(_){}
-    syncRichTargetModel(target);
+    if(!(sharedHost&&formatDocumentSelection(scope,command,savedRichRange))){
+      try{document.execCommand(command,false,null)}catch(_){}
+      syncRichTargetModel(target);
+    }
     rememberRichSelection();syncRichFormatIndicators();
     if(scope==="task")commitTaskHistory();else commitNoteHistory();
   }
@@ -11445,7 +11523,23 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
   $("editorActionBackdrop").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();closeOpenEditorPanel()});
   $("editorPinBtn").addEventListener("click",()=>{const taskOpen=!$("taskForm").classList.contains("hidden");if(taskOpen)commitTaskHistory();else commitNoteHistory();editorPinned=!editorPinned;syncEditorPin();if(taskOpen)commitTaskHistory();else commitNoteHistory()});
   $("noteBackBtn").addEventListener("click",handleEditorBack);
-  ["taskText","noteTitle"].forEach(id=>{const el=$(id);el.addEventListener("focus",rememberRichSelection);el.addEventListener("keyup",rememberRichSelection);el.addEventListener("pointerup",rememberRichSelection);el.addEventListener("input",()=>{rememberRichSelection();if(id==="taskText"){scheduleTaskHistory();editorDetectTitleCategory()}else scheduleNoteHistory()});el.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const target=id==="taskText"?$("taskBlocksEditor").querySelector(".richText"):$("noteBlocksEditor").querySelector(".richText");target?.focus()}})});
+  ["taskText","noteTitle"].forEach(id=>{
+    const el=$(id),moveToBody=()=>{
+      const host=$(id==="taskText"?"taskBlocksEditor":"noteBlocksEditor"),rich=host.querySelector(".richText");
+      if(rich)focusDocumentBlock(host,rich,0);
+    };
+    el.addEventListener("focus",rememberRichSelection);
+    el.addEventListener("keyup",rememberRichSelection);
+    el.addEventListener("pointerup",rememberRichSelection);
+    el.addEventListener("input",()=>{rememberRichSelection();if(id==="taskText"){scheduleTaskHistory();editorDetectTitleCategory()}else scheduleNoteHistory()});
+    el.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();moveToBody()}});
+    // Android keyboards commonly send beforeinput without a keydown.
+    el.addEventListener("beforeinput",e=>{if(e.inputType==="insertParagraph"||e.inputType==="insertLineBreak"){e.preventDefault();moveToBody()}});
+  });
+  document.querySelectorAll("[data-select-document]").forEach(button=>{
+    button.addEventListener("pointerdown",e=>e.preventDefault());
+    button.addEventListener("click",()=>selectAllDocumentText(button.dataset.selectDocument));
+  });
   $("taskMeetingNote").addEventListener("change",()=>{commitTaskHistory();persistOpenTask(false)});
   $("taskMeetingNote").addEventListener("input",scheduleTaskHistory);
   $("taskInlineDateBtn").addEventListener("click",()=>{taskInlineDateTarget="start";if(taskInlineOpenPanel==="date"){syncTaskInlineForm();return}setTaskInlinePanel("date")});
