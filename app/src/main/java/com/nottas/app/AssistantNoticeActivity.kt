@@ -10,6 +10,11 @@ import android.os.Build
 import android.os.Bundle
 import android.text.InputFilter
 import android.text.InputType
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.TextPaint
+import android.text.style.ClickableSpan
+import android.text.method.LinkMovementMethod
 import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
@@ -29,6 +34,7 @@ class AssistantNoticeActivity : Activity() {
         const val EXTRA_NOTICE_ID = "assistant_notice_id"
         const val EXTRA_FROM_NAME = "assistant_notice_from_name"
         const val EXTRA_MESSAGE = "assistant_notice_message"
+        const val EXTRA_RICH_MESSAGE = "assistant_notice_rich_message"
         const val EXTRA_WORKSPACE_ID = "assistant_notice_workspace_id"
         const val EXTRA_FROM_ROLE = "assistant_notice_from_role"
     }
@@ -71,7 +77,8 @@ class AssistantNoticeActivity : Activity() {
         noticeId = intent.getStringExtra(EXTRA_NOTICE_ID).orEmpty()
         workspaceId = intent.getStringExtra(EXTRA_WORKSPACE_ID).orEmpty()
         if (noticeId.isBlank()) { finish(); return }
-        val message = intent.getStringExtra(EXTRA_MESSAGE).orEmpty().take(280)
+        val preview = intent.getStringExtra(EXTRA_MESSAGE).orEmpty().take(280)
+        val message = intent.getStringExtra(EXTRA_RICH_MESSAGE).orEmpty().ifBlank { preview }.take(280)
         val fromRole = intent.getStringExtra(EXTRA_FROM_ROLE).orEmpty()
         if (message.isBlank()) { finish(); return }
         val canReply = workspaceId.isNotBlank()
@@ -144,7 +151,7 @@ class AssistantNoticeActivity : Activity() {
             setPadding(dp(2), dp(18), dp(2), dp(18))
         }
         messageArea.addView(TextView(this).apply {
-            text = message
+            text = linkableMessage(message)
             textSize = when {
                 message.length > 150 -> 23f
                 message.length > 70 -> 27f
@@ -153,6 +160,11 @@ class AssistantNoticeActivity : Activity() {
             typeface = Typeface.create("sans", Typeface.BOLD)
             gravity = Gravity.CENTER
             setTextColor(blue)
+            if (text is Spanned && (text as Spanned).getSpans(0, text.length, ClickableSpan::class.java).isNotEmpty()) {
+                movementMethod = LinkMovementMethod.getInstance()
+                highlightColor = Color.TRANSPARENT
+                linksClickable = true
+            }
         }, LinearLayout.LayoutParams(-1, -2))
 
         val replyPanel = LinearLayout(this).apply {
@@ -268,6 +280,60 @@ class AssistantNoticeActivity : Activity() {
         getSystemService(NotificationManager::class.java)
             .cancel(AssistantNoticeNotifier.notificationId(noticeId))
         if(canReply)AssistantPush.markNoticeRead(applicationContext,workspaceId,noticeId)
+    }
+
+    private fun linkableMessage(body: String): CharSequence {
+        // The Worker stores stable references: [[task:ID|Title]] / [[note:ID|Title]].
+        // Never navigate by title: repeated or renamed titles are not identifiers.
+        val pattern = Regex("""\[\[(task|note):([A-Za-z0-9._-]{1,120})\|([^\]\r\n]{1,80})\]\]""")
+        val matches = pattern.findAll(body).toList()
+        if (matches.isNotEmpty()) {
+            val result = SpannableStringBuilder()
+            var cursor = 0
+            for (match in matches) {
+                result.append(body.substring(cursor, match.range.first))
+                val kind = match.groupValues[1]
+                val itemId = match.groupValues[2]
+                val label = "@" + match.groupValues[3]
+                val start = result.length
+                result.append(label)
+                result.setSpan(referenceLink(kind, itemId), start, result.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                cursor = match.range.last + 1
+            }
+            result.append(body.substring(cursor))
+            return result
+        }
+        // Older push payloads contained only a plain @title preview.
+        // Resolve its stable reference through the exact notice ID on the server.
+        if (workspaceId.isBlank()) return body
+        val legacy = Regex("""@[^@\r\n]{2,120}""").findAll(body).toList()
+        if (legacy.isEmpty()) return body
+        val result = SpannableStringBuilder(body)
+        for (match in legacy) {
+            result.setSpan(referenceLink("", ""), match.range.first, match.range.last + 1,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        return result
+    }
+
+    private fun referenceLink(kind: String, itemId: String): ClickableSpan = object : ClickableSpan() {
+        override fun updateDrawState(ds: TextPaint) {
+            ds.color = Color.rgb(10, 104, 221)
+            ds.isUnderlineText = true
+        }
+
+        override fun onClick(widget: View) {
+            if (workspaceId.isBlank()) return
+            val target = Intent(this@AssistantNoticeActivity, MainActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                putExtra(MainActivity.EXTRA_ASSISTANT_REFERENCE_WORKSPACE, workspaceId)
+                putExtra(MainActivity.EXTRA_ASSISTANT_REFERENCE_KIND, kind)
+                putExtra(MainActivity.EXTRA_ASSISTANT_REFERENCE_ID, itemId)
+                putExtra(MainActivity.EXTRA_ASSISTANT_REFERENCE_NOTICE, noticeId)
+            }
+            startActivity(target)
+            finishNotice()
+        }
     }
 
     private fun sendReply(value: String) {

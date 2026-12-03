@@ -97,6 +97,36 @@ object NottasWeb {
     ) {
         private val mainHandler = Handler(Looper.getMainLooper())
 
+        // A native full-screen mention is handed to the authenticated WebView
+        // without exposing a URL or bypassing workspace membership checks.
+        @JavascriptInterface
+        fun peekAssistantReference(): String {
+            val prefs = context.getSharedPreferences("nottas_assistant", Context.MODE_PRIVATE)
+            val wid = prefs.getString(MainActivity.EXTRA_ASSISTANT_REFERENCE_WORKSPACE, "").orEmpty()
+            if (wid.isBlank()) return "{}"
+            return JSONObject()
+                .put("workspaceId", wid)
+                .put("kind", prefs.getString(MainActivity.EXTRA_ASSISTANT_REFERENCE_KIND, "").orEmpty())
+                .put("id", prefs.getString(MainActivity.EXTRA_ASSISTANT_REFERENCE_ID, "").orEmpty())
+                .put("noticeId", prefs.getString(MainActivity.EXTRA_ASSISTANT_REFERENCE_NOTICE, "").orEmpty())
+                .toString()
+        }
+
+        @JavascriptInterface
+        fun clearAssistantReference(workspaceId: String, kind: String, itemId: String, noticeId: String) {
+            val prefs = context.getSharedPreferences("nottas_assistant", Context.MODE_PRIVATE)
+            if (prefs.getString(MainActivity.EXTRA_ASSISTANT_REFERENCE_WORKSPACE, "") != workspaceId ||
+                prefs.getString(MainActivity.EXTRA_ASSISTANT_REFERENCE_KIND, "") != kind ||
+                prefs.getString(MainActivity.EXTRA_ASSISTANT_REFERENCE_ID, "") != itemId ||
+                prefs.getString(MainActivity.EXTRA_ASSISTANT_REFERENCE_NOTICE, "") != noticeId) return
+            prefs.edit()
+                .remove(MainActivity.EXTRA_ASSISTANT_REFERENCE_WORKSPACE)
+                .remove(MainActivity.EXTRA_ASSISTANT_REFERENCE_KIND)
+                .remove(MainActivity.EXTRA_ASSISTANT_REFERENCE_ID)
+                .remove(MainActivity.EXTRA_ASSISTANT_REFERENCE_NOTICE)
+                .apply()
+        }
+
         // Google OAuth must run in the system browser, never inside Android WebView.
         @JavascriptInterface
         fun openGoogleCalendarOAuth(authUrl: String) {

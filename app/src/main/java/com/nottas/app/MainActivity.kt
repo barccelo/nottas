@@ -23,6 +23,10 @@ class MainActivity : Activity() {
     companion object {
         const val EXTRA_OPEN_IMPORT = "open_import"
         const val EXTRA_OPEN_DIRECTOR_INBOX = "open_director_inbox"
+        const val EXTRA_ASSISTANT_REFERENCE_WORKSPACE = "assistant_reference_workspace"
+        const val EXTRA_ASSISTANT_REFERENCE_KIND = "assistant_reference_kind"
+        const val EXTRA_ASSISTANT_REFERENCE_ID = "assistant_reference_id"
+        const val EXTRA_ASSISTANT_REFERENCE_NOTICE = "assistant_reference_notice"
         private const val REQ_OVERLAY = 4101
         private const val REQ_FILE = 4102
     }
@@ -35,6 +39,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         rememberDirectorInboxIntent(intent)
+        rememberAssistantReferenceIntent(intent)
 
         configureSystemBars()
 
@@ -79,9 +84,32 @@ class MainActivity : Activity() {
         super.onNewIntent(intent)
         setIntent(intent)
         rememberDirectorInboxIntent(intent)
+        rememberAssistantReferenceIntent(intent)
         if (::webView.isInitialized) {
             webView.evaluateJavascript("window.NottasAssistantResume && window.NottasAssistantResume()", null)
         }
+    }
+
+    private fun rememberAssistantReferenceIntent(opening: Intent?) {
+        val workspace = opening?.getStringExtra(EXTRA_ASSISTANT_REFERENCE_WORKSPACE).orEmpty()
+        if (workspace.isBlank()) return
+        val kind = opening?.getStringExtra(EXTRA_ASSISTANT_REFERENCE_KIND).orEmpty()
+        val itemId = opening?.getStringExtra(EXTRA_ASSISTANT_REFERENCE_ID).orEmpty()
+        val noticeId = opening?.getStringExtra(EXTRA_ASSISTANT_REFERENCE_NOTICE).orEmpty()
+        val validId = Regex("^[A-Za-z0-9._-]{1,120}$")
+        if (!validId.matches(workspace) ||
+            !(((kind == "task" || kind == "note") && validId.matches(itemId)) ||
+              (kind.isEmpty() && itemId.isEmpty() && validId.matches(noticeId)))) return
+        getSharedPreferences("nottas_assistant", MODE_PRIVATE).edit()
+            .putString(EXTRA_ASSISTANT_REFERENCE_WORKSPACE, workspace)
+            .putString(EXTRA_ASSISTANT_REFERENCE_KIND, kind)
+            .putString(EXTRA_ASSISTANT_REFERENCE_ID, itemId)
+            .putString(EXTRA_ASSISTANT_REFERENCE_NOTICE, noticeId)
+            .apply()
+        opening?.removeExtra(EXTRA_ASSISTANT_REFERENCE_WORKSPACE)
+        opening?.removeExtra(EXTRA_ASSISTANT_REFERENCE_KIND)
+        opening?.removeExtra(EXTRA_ASSISTANT_REFERENCE_ID)
+        opening?.removeExtra(EXTRA_ASSISTANT_REFERENCE_NOTICE)
     }
 
     private fun rememberDirectorInboxIntent(opening: Intent?) {

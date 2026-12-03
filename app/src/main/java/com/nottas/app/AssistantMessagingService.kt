@@ -47,7 +47,8 @@ class AssistantMessagingService : FirebaseMessagingService() {
                     data["fromName"].orEmpty().ifBlank { "Asistente" },
                     data["message"].orEmpty(),
                     data["workspaceId"].orEmpty(),
-                    data["fromRole"].orEmpty()
+                    data["fromRole"].orEmpty(),
+                    data["messageRich"].orEmpty()
                 )
             }
             "assistant_call_response" -> {
@@ -251,7 +252,7 @@ object AssistantNoticeNotifier {
 
     fun notificationId(noticeId: String): Int = ("assistant_notice_" + noticeId).hashCode()
 
-    fun show(context: Context, noticeId: String, fromName: String, message: String, workspaceId: String = "", fromRole: String = "") {
+    fun show(context: Context, noticeId: String, fromName: String, message: String, workspaceId: String = "", fromRole: String = "", richMessage: String = "") {
         if (noticeId.isBlank() || message.isBlank()) return
         ensureChannel(context)
         val intent = Intent(context, AssistantNoticeActivity::class.java).apply {
@@ -260,6 +261,7 @@ object AssistantNoticeNotifier {
             putExtra(NottasAlertAudio.EXTRA_TOKEN, "notice:" + noticeId)
             putExtra(AssistantNoticeActivity.EXTRA_FROM_NAME, fromName)
             putExtra(AssistantNoticeActivity.EXTRA_MESSAGE, message.take(280))
+            putExtra(AssistantNoticeActivity.EXTRA_RICH_MESSAGE, richMessage.take(280))
             putExtra(AssistantNoticeActivity.EXTRA_WORKSPACE_ID, workspaceId)
             putExtra(AssistantNoticeActivity.EXTRA_FROM_ROLE, fromRole)
             addFlags(

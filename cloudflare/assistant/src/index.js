@@ -621,7 +621,7 @@ async function registerPushToken(request, auth, env) {
       if(unread?.workspace_status==="active"){
         await sendFcm(fcmToken,{type:"assistant_notice",noticeId:unread.id,
           workspaceId:unread.workspace_id,fromName:unread.from_name||"Asistente",
-          message:unread.body,fromRole:""},env);
+          message:unread.body,messageRich:unread.body,fromRole:""},env);
       }
     }catch(error){console.error("Push registration notice replay",String(error?.message||error).slice(0,120))}
   }
@@ -768,7 +768,7 @@ async function notifyReviewTransition(signal, workspace, auth, env) {
     await sendAssistantCallPush(to,{
       type:"assistant_notice",noticeId:id,workspaceId:signal.workspaceId,
       fromName:auth.displayName||"Oficina",fromRole:signal.status==="pending"?"assistant":"owner",
-      message:prefix+": "+signal.title.slice(0,90)
+      message:prefix+": "+signal.title.slice(0,90),messageRich:body
     },env);
   }catch(error){console.error("Review push:",String(error?.message||error).slice(0,140))}
 }
@@ -1250,7 +1250,7 @@ async function createAssistantMessage(request,workspaceId,auth,env) {
       type:"assistant_notice",noticeId:id,workspaceId,
       fromName:auth.displayName|| (access.role==="owner"?"Jefe":"Asistente"),
       fromRole:access.role,
-      message:preview
+      message:preview,messageRich:message
     },env);
     pushed=result.accepted;
   }catch(error){console.error("Assistant message push:",String(error?.message||error).slice(0,180))}
@@ -1280,7 +1280,7 @@ async function sendAssistantNotice(request, workspaceId, auth, env) {
     type: "assistant_notice",
     noticeId, workspaceId,
     fromName: auth.displayName || "Asistente",
-    message: content
+    message: content,messageRich:content
   }, env);
   if (!result.accepted) {
     return json({ error: "notice_not_delivered", message: "Firebase no aceptó el aviso. Comprueba las notificaciones del teléfono del jefe." }, 502);
