@@ -9367,7 +9367,20 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
       syncDocumentModel(scope);
     },0));
     host.addEventListener("blur",()=>syncDocumentModel(scope));
-    host.addEventListener("pointerup",rememberRichSelection);
+    host.addEventListener("pointerup",event=>{
+      const target=event.target?.nodeType===1?event.target:null;
+      const outsideText=target===host||!!target?.closest?.(".noteBlockNode")&&
+        !target.closest(".richText,.noteBlockCheck");
+      // A blank note is a single canvas. Tapping the empty area should append
+      // at the last paragraph, never create an untracked text node in the host.
+      if(outsideText&&window.getSelection()?.isCollapsed){
+        const row=target?.closest?.(".noteBlockNode");
+        const rich=row?.querySelector(":scope > .noteBlockRow > .richText")||
+          [...host.querySelectorAll(".richText")].at(-1);
+        if(rich){focusDocumentBlock(host,rich);return}
+      }
+      rememberRichSelection();
+    });
     host.addEventListener("keyup",rememberRichSelection);
     host.addEventListener("keydown",e=>{
       if(e.isComposing)return;
@@ -10497,6 +10510,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
   }
 
   function taskSnapshot(){
+    syncDocumentModel("task");
     const textHtml=sanitizeInlineHtml($("taskText").innerHTML),text=inlineHtmlToText(textHtml).trim(),blocks=cleanNoteBlocks(editorTaskBlocks),body=noteBlocksText(blocks).trim();
     $("taskBody").value=body;
     let items=normalizeTaskItems(editorSubtasks,[]);syncTaskTreeDone(items);
@@ -10594,6 +10608,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     return true;
   }
   function noteSnapshot(){
+    syncDocumentModel("note");
     const titleHtml=sanitizeInlineHtml($("noteTitle").innerHTML),title=inlineHtmlToText(titleHtml).trim(),blocks=cleanNoteBlocks(editorNoteBlocks),body=noteBlocksText(blocks).trim();
     $("noteBody").value=body;
     return {title,titleHtml,blocks,body,category:getCategoryPickerValue("noteCategory"),tags:normalizeTags($("noteTags").value),pinned:editorPinned};
