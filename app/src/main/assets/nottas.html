@@ -9123,6 +9123,65 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
       return (i===0&&el.contains(range.startContainer)&&r.toString().length<el.textContent.length?"":prefix)+r.toString();
     }).join("\n");
   }
+  // Keep the entire note/description inside one contenteditable host.
+  // Never replace host.innerHTML during a keypress: that destroys the WebView's
+  // InputConnection, selection handles and Gboard composition/caret position.
+  function bindDocumentCheck(scope,row,check){
+    if(!check||check.dataset.docBound==="1")return;
+    check.dataset.docBound="1";
+    check.addEventListener("change",()=>{
+      const block=findNoteBlockById(blocksForScope(scope),row.dataset.hierarchyId);
+      if(!block)return;
+      if(scope==="task")commitTaskHistory();else commitNoteHistory();
+      block.checked=check.checked;row.classList.toggle("checked",block.checked);
+      if(scope==="task")commitTaskHistory();else commitNoteHistory();
+    });
+  }
+  function decorateDocumentRows(scope){
+    const host=blockEditorForScope(scope);
+    const visit=(container,prefix)=>{
+      let index=0,number=0;
+      [...container.children].filter(el=>el.matches?.(".noteBlockNode")).forEach(row=>{
+        const path=prefix?prefix+"."+index:String(index++),block=findNoteBlockById(blocksForScope(scope),row.dataset.hierarchyId);
+        row.dataset.notePath=path;
+        if(!block)return;
+        const type=NOTE_BLOCK_TYPES.has(block.type)?block.type:"paragraph";
+        number=type==="number"?number+1:0;
+        row.className="noteBlockNode noteBlock-"+type+(type==="checklist"&&block.checked?" checked":"");
+        const line=row.querySelector(":scope > .noteBlockRow");
+        if(line){
+          line.dataset.blockMarker=noteBlockMarker(type,number);
+          let check=line.querySelector(":scope > .noteBlockCheck");
+          if(type==="checklist"){
+            if(!check){
+              check=document.createElement("input");
+              check.className="noteBlockCheck";check.type="checkbox";
+              check.contentEditable="false";check.setAttribute("aria-label","Marcar casilla");
+              line.insertBefore(check,line.firstChild);
+            }
+            check.checked=!!block.checked;
+            bindDocumentCheck(scope,row,check);
+          }else if(check)check.remove();
+        }
+        const nested=row.querySelector(":scope > .noteBlockChildren");
+        if(nested)visit(nested,path);
+      });
+    };
+    visit(host,"");
+  }
+  function insertDocumentRowAfter(scope,previous,block){
+    const depth=Number(previous.style.getPropertyValue("--block-depth"))||0;
+    const template=document.createElement("template");
+    template.innerHTML=noteBlocksHtml([block],depth,"",scope);
+    const node=template.content.firstElementChild;
+    previous.after(node);
+    const rich=node.querySelector(":scope > .noteBlockRow > .richText");
+    rich?.addEventListener("pointerup",rememberRichSelection);
+    const check=node.querySelector(":scope > .noteBlockRow > .noteBlockCheck");
+    bindDocumentCheck(scope,node,check);
+    decorateDocumentRows(scope);
+    return rich;
+  }
   function replaceDocumentSelection(scope,range,text){
     const host=blockEditorForScope(scope),hits=documentRangeRichTargets(range,host);
     if(hits.length<2)return false;
@@ -9132,10 +9191,20 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     const prefix=blockFragment(first,range,true),suffix=blockFragment(last,range,false);
     const remove=new Set(hits.slice(1).map(x=>x.dataset.richBlock));
     if(scope==="task")commitTaskHistory();else commitNoteHistory();
-    head.html=sanitizeInlineHtml(prefix+plainToInlineHtml(text)+suffix);
+    const merged=sanitizeInlineHtml(prefix+plainToInlineHtml(text)+suffix);
+    head.html=merged;first.innerHTML=merged;
     if(head!==tail&&tail.children?.length&&!tail.children.some(x=>remove.has(x.id))){
       head.children=head.children||[];
       head.children.push(...tail.children.filter(x=>!remove.has(x.id)));
+      const tailChildren=last.closest(".noteBlockNode")?.querySelector(":scope > .noteBlockChildren");
+      if(tailChildren){
+        let firstChildren=first.closest(".noteBlockNode")?.querySelector(":scope > .noteBlockChildren");
+        if(!firstChildren){
+          firstChildren=document.createElement("div");firstChildren.className="noteBlockChildren";
+          first.closest(".noteBlockNode").append(firstChildren);
+        }
+        firstChildren.append(...tailChildren.children);
+      }
     }
     function prune(nodes){
       for(let i=nodes.length-1;i>=0;i--){
@@ -9144,21 +9213,23 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
       }
     }
     prune(root);
-    renderContentBlocks(scope);
-    const rich=[...host.querySelectorAll(".richText")].find(x=>x.dataset.richBlock===head.id);
-    const pre=document.createElement("div");pre.innerHTML=prefix;
-    focusDocumentBlock(host,rich,(pre.textContent||"").length+text.length);
+    for(const element of hits.slice(1)){
+      const row=element.closest(".noteBlockNode");
+      if(row?.isConnected)row.remove();
+    }
+    decorateDocumentRows(scope);
+    const scratch=document.createElement("div");scratch.innerHTML=prefix;
+    focusDocumentBlock(host,first,(scratch.textContent||"").length+text.length);
     if(scope==="task")commitTaskHistory();else commitNoteHistory();
     return true;
   }
+
   function autoDocumentListMarker(scope,event){
     if(event?.isComposing||event?.target?.closest?.(".noteBlockCheck"))return false;
     const host=blockEditorForScope(scope),selection=window.getSelection();
     if(!selection?.rangeCount||!selection.isCollapsed)return false;
     const rich=richAt(selection.anchorNode,host);
     if(!rich)return false;
-    // Gboard frequently inserts a non-breaking space or reports no inputType.
-    // Read the actual committed text instead of relying on Android key events.
     const plain=(rich.textContent||"").replace(/\u00a0/g," ");
     const type=/^(?:-|\*|•) +$/.test(plain)?"bullet":
       /^1[.)] +$/.test(plain)?"number":
@@ -9171,11 +9242,14 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     if(probe.toString().replace(/\u00a0/g," ").length!==plain.length)return false;
     if(scope==="task")commitTaskHistory();else commitNoteHistory();
     block.type=type;block.checked=false;block.html="";
-    renderContentBlocks(scope);
-    focusDocumentBlock(host,[...host.querySelectorAll(".richText")].find(el=>el.dataset.richBlock===block.id),0);
+    // Change only this line. Never rebuild all rows while the IME is active.
+    rich.replaceChildren();
+    decorateDocumentRows(scope);
+    focusDocumentBlock(host,rich,0);
     if(scope==="task")commitTaskHistory();else commitNoteHistory();
     return true;
   }
+
   function formatDocumentSelection(scope,command,range){
     const host=blockEditorForScope(scope),hits=documentRangeRichTargets(range,host);
     if(hits.length<2)return false;
@@ -9203,71 +9277,79 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
   function structuralDocumentKey(scope,key,range){
     const host=blockEditorForScope(scope),rich=richAt(range.startContainer,host);
     if(!rich||!rich.contains(range.endContainer))return false;
-    const path=rich.closest(".noteBlockNode")?.dataset.notePath,root=blocksForScope(scope);
+    const row=rich.closest(".noteBlockNode"),path=row?.dataset.notePath,root=blocksForScope(scope);
     const block=treeNodeAtPath(root,path),loc=treeArrayForPath(root,path);
     if(!block||!loc)return false;
+    const commit=()=>scope==="task"?commitTaskHistory():commitNoteHistory();
     if(key==="Enter"){
-      if(scope==="task")commitTaskHistory();else commitNoteHistory();
       const before=blockFragment(rich,range,true),after=blockFragment(rich,range,false);
-      // Also recognize "1." or "-" followed directly by Enter, without a space.
       const marker=inlineHtmlToText(before).replace(/\u00a0/g," ").trim();
       const atEnd=range.collapsed&&!inlineHtmlToText(after).trim();
+      // Typing the list symbol then Enter starts the first item, not an empty
+      // ghost item followed by another row. Space-triggered lists use the same path.
       if(block.type==="paragraph"&&atEnd&&/^(?:1[.)]|[-*•]|\[\s?\])$/.test(marker)){
-        const type=/^1[.)]$/.test(marker)?"number":/^\[\s?\]$/.test(marker)?"checklist":"bullet";
-        block.type=type;block.checked=false;block.html="";
-        const id=makeId("b");
-        loc.arr.splice(loc.index+1,0,{id,type,html:"",checked:false,children:[]});
-        renderContentBlocks(scope);
-        focusDocumentBlock(host,[...host.querySelectorAll(".richText")].find(x=>x.dataset.richBlock===id),0);
-        if(scope==="task")commitTaskHistory();else commitNoteHistory();
+        commit();
+        block.type=/^1[.)]$/.test(marker)?"number":/^\[\s?\]$/.test(marker)?"checklist":"bullet";
+        block.html="";block.checked=false;rich.replaceChildren();
+        decorateDocumentRows(scope);focusDocumentBlock(host,rich,0);commit();
         return true;
       }
       const isList=["bullet","number","checklist"].includes(block.type);
       if(isList&&range.collapsed&&!inlineHtmlToText(before).trim()&&!inlineHtmlToText(after).trim()){
-        block.type="paragraph";block.checked=false;block.html="";
-        renderContentBlocks(scope);
-        focusDocumentBlock(host,[...host.querySelectorAll(".richText")].find(x=>x.dataset.richBlock===block.id),0);
-      }else{
-        block.html=before;
-        const id=makeId("b");
-        loc.arr.splice(loc.index+1,0,{id,type:isList?block.type:"paragraph",html:after,checked:false,children:[]});
-        renderContentBlocks(scope);
-        focusDocumentBlock(host,[...host.querySelectorAll(".richText")].find(x=>x.dataset.richBlock===id),0);
+        commit();block.type="paragraph";block.checked=false;block.html="";rich.replaceChildren();
+        decorateDocumentRows(scope);focusDocumentBlock(host,rich,0);commit();
+        return true;
       }
-      if(scope==="task")commitTaskHistory();else commitNoteHistory();
+      // A single DOM insertion, not renderContentBlocks(): otherwise Android
+      // loses the active composing span and may jump to the beginning.
+      commit();
+      block.html=before;rich.innerHTML=before;
+      const next={id:makeId("b"),type:isList?block.type:"paragraph",html:after,checked:false,children:[]};
+      loc.arr.splice(loc.index+1,0,next);
+      const nextRich=insertDocumentRowAfter(scope,row,next);
+      focusDocumentBlock(host,nextRich,0);commit();
       return true;
     }
     if(key==="Backspace"&&range.collapsed){
       const probe=document.createRange();probe.selectNodeContents(rich);
       probe.setEnd(range.startContainer,range.startOffset);
       if(probe.toString().length)return false;
-      if(["bullet","number","checklist"].includes(block.type)&&!inlineHtmlToText(block.html||"")){
-        if(scope==="task")commitTaskHistory();else commitNoteHistory();
-        block.type="paragraph";block.checked=false;renderContentBlocks(scope);
-        focusDocumentBlock(host,[...host.querySelectorAll(".richText")].find(x=>x.dataset.richBlock===block.id),0);
-        if(scope==="task")commitTaskHistory();else commitNoteHistory();
+      if(["bullet","number","checklist"].includes(block.type)&&!inlineHtmlToText(editableInlineHtml(rich))){
+        commit();block.type="paragraph";block.checked=false;block.html="";rich.replaceChildren();
+        decorateDocumentRows(scope);focusDocumentBlock(host,rich,0);commit();
         return true;
       }
       if(loc.index>0){
-        if(scope==="task")commitTaskHistory();else commitNoteHistory();
-        const prev=loc.arr[loc.index-1],offset=inlineHtmlToText(prev.html||"").length;
-        prev.html=sanitizeInlineHtml((prev.html||"")+(block.html||""));
-        prev.children=[...(prev.children||[]),...(block.children||[])];
-        loc.arr.splice(loc.index,1);renderContentBlocks(scope);
-        focusDocumentBlock(host,[...host.querySelectorAll(".richText")].find(x=>x.dataset.richBlock===prev.id),offset);
-        if(scope==="task")commitTaskHistory();else commitNoteHistory();
+        const prev=loc.arr[loc.index-1];
+        const prevRow=row.previousElementSibling;
+        const prevRich=prevRow?.matches?.(".noteBlockNode")?
+          prevRow.querySelector(":scope > .noteBlockRow > .richText"):null;
+        if(!prevRich)return false;
+        commit();
+        const offset=prevRich.textContent.length;
+        prevRich.insertAdjacentHTML("beforeend",rich.innerHTML);
+        prev.html=editableInlineHtml(prevRich);
+        if(block.children?.length){
+          prev.children=[...(prev.children||[]),...block.children];
+          const from=row.querySelector(":scope > .noteBlockChildren");
+          if(from){
+            let into=prevRow.querySelector(":scope > .noteBlockChildren");
+            if(!into){into=document.createElement("div");into.className="noteBlockChildren";prevRow.append(into)}
+            into.append(...from.children);
+          }
+        }
+        loc.arr.splice(loc.index,1);row.remove();
+        decorateDocumentRows(scope);focusDocumentBlock(host,prevRich,offset);commit();
         return true;
       }
-      if(!inlineHtmlToText(block.html||"")&&loc.arr.length>1){
-        if(scope==="task")commitTaskHistory();else commitNoteHistory();
-        loc.arr.splice(loc.index,1);renderContentBlocks(scope);
-        focusDocumentBlock(host,host.querySelector(".richText"),0);
-        if(scope==="task")commitTaskHistory();else commitNoteHistory();
-        return true;
-      }
+      // At the start of the first paragraph there is nothing to delete.
+      // The former code deleted the first empty block, re-rendered all text
+      // and moved the caret to the top, reproducing the user-visible bug.
+      return true;
     }
     return false;
   }
+
   function installContinuousBlockHost(scope){
     const host=blockEditorForScope(scope);
     if(host.dataset.continuousHandlers==="1")return;
@@ -9339,7 +9421,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
       const type=row.querySelector(":scope > .noteBlockType"),rich=row.querySelector(":scope > .noteBlockRow .richText"),check=row.querySelector(":scope > .noteBlockRow .noteBlockCheck"),child=row.querySelector(":scope > .noteBlockRow .noteBlockChild"),more=row.querySelector(":scope > .noteBlockRow .hierarchyMoreBtn");
       if(type)type.addEventListener("change",()=>{if(scope==="task")commitTaskHistory();else commitNoteHistory();b.type=NOTE_BLOCK_TYPES.has(type.value)?type.value:"paragraph";if(b.type!=="checklist")b.checked=false;renderContentBlocks(scope,path);if(scope==="task")commitTaskHistory();else commitNoteHistory()});
       rich.addEventListener("pointerup",rememberRichSelection);
-      if(check)check.addEventListener("change",()=>{if(scope==="task")commitTaskHistory();else commitNoteHistory();b.checked=check.checked;row.classList.toggle("checked",b.checked);if(scope==="task")commitTaskHistory();else commitNoteHistory()});
+      bindDocumentCheck(scope,row,check);
       if(child)child.addEventListener("click",()=>{if(scope==="task")commitTaskHistory();else commitNoteHistory();b.children=b.children||[];b.children.push({id:makeId("b"),type:"paragraph",html:"",checked:false,children:[]});renderContentBlocks(scope,path+"."+(b.children.length-1));if(scope==="task")commitTaskHistory();else commitNoteHistory()});
       const hScope=scope==="task"?"task-blocks":"note-blocks";if(more){more.addEventListener("click",()=>{if(Date.now()<suppressClickUntil)return;showHierarchyPanel(hScope,path)});installHierarchyDrag(more,hScope,b.id)};
     });
