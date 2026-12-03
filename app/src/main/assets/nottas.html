@@ -335,7 +335,13 @@ html[data-theme="dark"] .noteBottomBar .inlineRichToolbar .formatModeClose,html[
 .taskTitleInput.richEditable{display:block;min-height:38px;max-width:100%}
 #editorOverlay.noteEditorMode #noteTitle.richEditable{display:block;min-height:42px}
 .taskSubtasksBox .subtaskEditorInput[contenteditable]{display:block;min-height:40px;height:auto;max-height:none;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
-#editorOverlay.noteEditorMode .noteBlocksEditor,#editorOverlay.taskEditorMode #taskBlocksEditor{gap:1px}
+#editorOverlay.noteEditorMode .noteBlocksEditor,#editorOverlay.taskEditorMode #taskBlocksEditor{gap:0}
+#editorOverlay .noteBlocksEditor .noteBlockNode{margin-top:0;margin-bottom:0}
+#editorOverlay.noteEditorMode .noteBlocksEditor .richText,
+#editorOverlay.taskEditorMode #taskBlocksEditor .richText{
+  min-height:1.45em!important;padding-top:1px!important;padding-bottom:1px!important;
+  margin:0!important;line-height:1.45;box-sizing:border-box
+}
 #editorOverlay.noteEditorMode .richText,#editorOverlay.taskEditorMode #taskBlocksEditor .richText{min-height:34px;padding-top:4px;padding-bottom:4px}
 .wakeQuickBtn{position:relative}.wakeQuickDot{position:absolute;right:6px;bottom:6px;width:8px;height:8px;border-radius:50%;background:#34c759;border:2px solid #f5f5f7}.wakeQuickBtn[data-state="off"] .wakeQuickDot{background:#8e8e93}.wakeQuickBtn[data-state="snoozed"] .wakeQuickDot,.wakeQuickBtn[data-state="blocked"] .wakeQuickDot{background:#ff9f0a}
 .wakeControlSheet{max-width:520px}.wakeControlStatus{background:#fff;border-radius:16px;padding:14px 15px;margin-bottom:10px}.wakeControlStatusTitle{font-size:16px;font-weight:680}.wakeControlStatusDesc{font-size:12px;color:#8e8e93;margin-top:4px;line-height:1.35}.wakeControlActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.wakeControlAction{height:46px;border:0;border-radius:13px;background:#e5e5ea;color:#1d1d1f;font-size:15px;font-weight:650}.wakeControlAction.active{background:#34c759;color:#fff}.wakeControlAction.off.active{background:#8e8e93;color:#fff}.wakeSnoozeTitle{font-size:12px;color:#8e8e93;margin:4px 2px 7px}.wakeSnoozeGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.wakeSnoozeBtn{height:44px;border:0;border-radius:12px;background:#fff;color:#007aff;font-size:14px;font-weight:650}
@@ -4054,6 +4060,26 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     });
     return holder.innerHTML;
   }
+  // Android WebView may introduce DIV/P elements on Enter, paste or IME edits.
+  // Saving only their text children joins adjacent lines. Convert those
+  // boundaries to BR while preserving bold/italic/link marks.
+  function editableInlineHtml(node){
+    const wrapper=document.createElement("div");
+    wrapper.innerHTML=node?.innerHTML||"";
+    const blocks=new Set(["DIV","P","LI","H1","H2","H3","BLOCKQUOTE","UL","OL"]);
+    const convert=root=>{
+      [...root.children].forEach(convert);
+      if(root===wrapper||!blocks.has(root.tagName))return;
+      const parent=root.parentNode,after=root.nextSibling;
+      const hadChildren=!!root.firstChild,frag=document.createDocumentFragment();
+      while(root.firstChild)frag.appendChild(root.firstChild);
+      if(!hadChildren)frag.appendChild(document.createElement("br"));
+      parent.replaceChild(frag,root);
+      if(after&&(!root.previousSibling||root.previousSibling.nodeName!=="BR"))parent.insertBefore(document.createElement("br"),after);
+    };
+    [...wrapper.children].forEach(convert);
+    return sanitizeInlineHtml(wrapper.innerHTML);
+  }
   function plainToInlineHtml(text){return esc(String(text||"")).replace(/\r?\n/g,"<br>")}
   function inlineHtmlToText(html){const d=document.createElement("div");d.innerHTML=sanitizeInlineHtml(html);d.querySelectorAll("br").forEach(br=>br.replaceWith("\n"));return (d.textContent||"").replace(/\u00a0/g," ").trim()}
 
@@ -4131,10 +4157,23 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     return source.map(x=>normalizeNoteBlock(x,0)).filter(Boolean);
   }
   function noteBlocksText(blocks){
-    let out=[];(blocks||[]).forEach(b=>{const text=inlineHtmlToText(b.html);if(text)out.push(text);const child=noteBlocksText(b.children||[]);if(child)out.push(child)});return out.join("\n");
+    // Empty paragraphs between text lines are meaningful. Do not silently drop
+    // them when projecting the rich document to its plain-text search snapshot.
+    return (blocks||[]).map(b=>{
+      const child=noteBlocksText(b.children||[]);
+      return inlineHtmlToText(b.html)+(child?"\n"+child:"");
+    }).join("\n");
   }
   function cleanNoteBlocks(blocks){
-    return (blocks||[]).map(b=>({id:b.id||makeId("b"),type:NOTE_BLOCK_TYPES.has(b.type)?b.type:"paragraph",html:sanitizeInlineHtml(b.html||""),checked:b.type==="checklist"&&!!b.checked,children:cleanNoteBlocks(b.children||[])})).filter(b=>inlineHtmlToText(b.html)||b.children.length);
+    const cleaned=(blocks||[]).map(b=>({
+      id:b.id||makeId("b"),type:NOTE_BLOCK_TYPES.has(b.type)?b.type:"paragraph",
+      html:sanitizeInlineHtml(b.html||""),
+      checked:b.type==="checklist"&&!!b.checked,children:cleanNoteBlocks(b.children||[])
+    }));
+    // Preserve deliberate blank lines in the middle; discard only trailing
+    // empty placeholder blocks, never create a visible phantom first row.
+    while(cleaned.length&&!inlineHtmlToText(cleaned[cleaned.length-1].html)&&!cleaned[cleaned.length-1].children.length)cleaned.pop();
+    return cleaned;
   }
 
   // Completion of multi-day events is stored per calendar date.
@@ -9035,14 +9074,15 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
     });
   }
   function syncDocumentModel(scope){
-    blockEditorForScope(scope).querySelectorAll(".richText[data-rich-block]").forEach(el=>{
+    const host=blockEditorForScope(scope);if(!host)return;
+    host.querySelectorAll(".richText[data-rich-block]").forEach(el=>{
       const b=findNoteBlockById(blocksForScope(scope),el.dataset.richBlock);
-      if(b)b.html=sanitizeInlineHtml(el.innerHTML);
+      if(b)b.html=editableInlineHtml(el);
     });
   }
   function focusDocumentBlock(host,rich,offset=null){
     if(!rich)return;
-    host.focus({preventScroll:true});
+    if(document.activeElement!==host)host.focus({preventScroll:true});
     const r=document.createRange();
     if(offset===null){r.selectNodeContents(rich);r.collapse(false)}
     else{
@@ -9066,7 +9106,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
       else r.collapse(false);
     }
     const d=document.createElement("div");d.append(r.cloneContents());
-    return sanitizeInlineHtml(d.innerHTML);
+    return editableInlineHtml(d);
   }
   function selectedDocumentText(scope,range){
     const hits=documentRangeRichTargets(range,blockEditorForScope(scope));
@@ -9329,7 +9369,7 @@ html[data-theme="dark"] #assistantNoticeOverlay .assistantNoticeSheet.sheetExpan
       return;
     }
     const id=target.dataset.richBlock||"";
-    if(id){const b=findNoteBlockById(blocksForScope(richScopeForTarget(target)),id);if(b)b.html=htmlValue}
+    if(id){const b=findNoteBlockById(blocksForScope(richScopeForTarget(target)),id);if(b)b.html=editableInlineHtml(target)}
   }
   function syncRichFormatIndicators(){
     const selection=window.getSelection(),range=selection&&selection.rangeCount?selection.getRangeAt(0):null;
