@@ -1,5 +1,18 @@
 # Pendientes de Nottas
 
+## Editor de texto continuo — 0.27.142
+
+- [x] Diagnosticar reconstrucción de todo el DOM en Enter, Retroceso y conversión de listas (video 03/12).
+- [x] Sustituir esas operaciones por actualizaciones del renglón afectado sin perder el mismo `contenteditable`.
+- [x] Conservar el caret al borrar, evitar borrar la primera línea vacía y dejar de generar segunda lista vacía al escribir «1.» + Enter.
+- [x] Preservar saltos de línea insertados por WebView y pegar; no eliminar párrafos intermedios vacíos al almacenar.
+- [x] Aplicar en notas y descripción de tareas/eventos sin migraciones de datos; mantener casillas y subtareas independientes.
+- [ ] Verificar JavaScript, APK firmada GitHub Actions y Release 0.27.142 para Obtainium.
+- [ ] QA físico en Gboard: Enter/Retroceso en primera, media y última línea; «1. », «1.»+Enter, «- », casilla, salir de lista, borrar hasta quedar vacío.
+- [ ] QA físico: selección libre entre distintos renglones, copiar/cortar/pegar, reemplazar selección, formato enriquecido, portapapeles, textos largos, cursor y scroll.
+- [ ] QA datos: notas antiguas con jerarquías/casillas, enlaces, huecos, historial Undo/Redo, colaboración y sincronización Android/Web.
+- [ ] Revisión de fase posterior: editor estructurado más maduro si el WebView sigue limitando IME/selección; elegir solución local-first sin dependencia de CDN.
+
 ## Inicio: fecha/hora sin tarjeta ni selector nativo — v0.27.141
 
 - [x] Identificar ruta real en vídeo (clic en metadato de tarjeta del Inicio, no en captura rápida).

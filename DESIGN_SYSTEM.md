@@ -1,5 +1,13 @@
 # Nottas Design System — 1.3 (integración transversal)
 
+## Canvas de texto continuo (03/12/2026)
+
+- La **interacción** de una nota o descripción es un solo `contenteditable`, aunque se conserven internamente los bloques para sincronizar, dar formato, numerar, gestionar casillas y mantener documentos anteriores.
+- Enter/Retroceso, pegar y formatear una selección **no deben destruir el host activo ni reemplazar todos sus nodos**. Cualquier cambio de línea mantiene la posición del cursor y la selección física del teclado/Android; el estilo se actualiza en sitio.
+- Texto sin separadores artificiales, alturas compactas por renglón, sin botón «Todo» ni controles entre párrafos. Tocar el área vacía sitúa el cursor al final. Las casillas/elementos de checklist siguen siendo unidades marcables; los títulos son de una línea.
+- La conversión de DOM de WebView a datos sincronizados debe conservar saltos de línea, enlaces y formato, y no transformar el DOM activo durante la composición Gboard. Las líneas vacías intermedias son intencionadas; no crear placeholders fantasma arriba.
+- Comparación funcional con Google Keep: texto libre y selección/formato nativos; las checklists de Keep son elementos reordenables distintos del cuerpo de texto. Priorizar la conducta sin copiar el aspecto literal.
+
 ## Selectores desde Inicio (03/12/2026)
 
 - Al tocar fecha u hora en los metadatos de una tarjeta de la pestaña Inicio, abrir **directamente** el mismo calendario/rueda interna de eventos y tareas; no interponer un panel inferior «Editar sin abrir la tarjeta», ni inputs date/time del sistema Android.
