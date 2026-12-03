@@ -5,7 +5,7 @@
 - [x] Identificar ruta real en vídeo (clic en metadato de tarjeta del Inicio, no en captura rápida).
 - [x] Sustituir formulario intermedio y `input type=date/time` por calendario y rueda flotantes de Nottas.
 - [x] Mantener `commitCardMetaSchedule`, opciones Hoy/Mañana/Sin fecha/Sin hora y soporte mes/día/año.
-- [ ] Verificar workflow Android, firma APK y Release v0.27.141 en Obtainium.
+- [x] Workflow Android 47198948581 completed/success, validación JavaScript, firma privada y Release v0.27.141 verificados para Obtainium (SHA-256 4545acb54f17fec4d1278b4533093ddca2f94e88df9fd6eddce4617a90c8d0d0).
 - [ ] Prueba física en teléfono: calendario desde Inicio, selección de fecha; popup de hora y rueda; modo oscuro; fecha de fin/duración y recordatorios tras cambios.
 
 ## Corrección de edición libre — 0.27.140
